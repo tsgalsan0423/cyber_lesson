@@ -6,7 +6,13 @@ $$('i[data-ic]').forEach(e=>{e.outerHTML=svg(e.dataset.ic);});
 const stage=$('#stage'),slides=$$('.slide'),N=slides.length;
 let cur=0;const st=slides.map(()=>0);
 const visited=new Set();
-function reportProgress(){visited.add(cur);if(parent!==window)parent.postMessage({type:'cyber-intro-progress',slide:cur+1,total:N,visited:visited.size,complete:visited.size===N&&cur===N-1},location.origin);}
+function reportProgress(){
+ visited.add(cur);const complete=visited.size===N&&cur===N-1;
+ $('#exam15').disabled=!complete;
+ $('#exam15hint').textContent=complete?'Онолоо дуусгалаа. Шалгалтаа эхлүүлээрэй.':`Үзсэн слайд: ${visited.size} / ${N}. Бүх слайдыг үзээрэй.`;
+ if(parent!==window)parent.postMessage({type:'cyber-intro-progress',slide:cur+1,total:N,visited:visited.size,complete},location.origin);
+}
+$('#exam15').addEventListener('click',e=>{e.stopPropagation();if(visited.size===N&&cur===N-1&&parent!==window)parent.postMessage({type:'cyber-intro-finish',slide:N,total:N,visited:N,complete:true},location.origin);});
 /* segments */
 const segs=$('#segs');slides.forEach((s,i)=>{const d=document.createElement('div');d.className='seg'+(s.dataset.mid?' mid':'');d.innerHTML='<i></i>';d.title=String(i+1);d.addEventListener('click',e=>{e.stopPropagation();go(i);});segs.appendChild(d);});
 const segEls=$$('.seg');
@@ -20,7 +26,7 @@ function go(i,fromEnd){if(i<0||i>=N)return;const prev=cur;slides[cur].classList.
  if(window.G)G.setSlide(i);if(ms)applyStep(i);HOOK[prev]&&prev!==i&&HOOK[prev].leave&&HOOK[prev].leave();HOOK[i]&&HOOK[i].enter&&HOOK[i].enter();chrome();try{history.replaceState(null,'','#'+(i+1));}catch(e){}reportProgress();}
 function next(){const ms=+slides[cur].dataset.steps||0;if(ms&&st[cur]<ms-1){st[cur]++;applyStep(cur);return;}go(cur+1);}
 function prev(){const ms=+slides[cur].dataset.steps||0;if(ms&&st[cur]>0){st[cur]--;applyStep(cur);return;}go(cur-1,true);}
-addEventListener('keydown',e=>{if(e.key==='Escape'&&parent!==window){parent.postMessage({type:'cyber-intro-close'},location.origin);return;}if(e.altKey||e.ctrlKey||e.metaKey)return;const k=e.key;
+addEventListener('keydown',e=>{if(e.key==='Escape'&&parent!==window){parent.postMessage({type:'cyber-intro-close'},location.origin);return;}if(e.altKey||e.ctrlKey||e.metaKey)return;const k=e.key;if(e.target.closest('#exam15')&&['Enter',' '].includes(k))return;
  if(['ArrowRight','PageDown',' ','Enter','ArrowDown'].includes(k)){e.preventDefault();next();}
  else if(['ArrowLeft','PageUp','Backspace','ArrowUp'].includes(k)){e.preventDefault();prev();}
  else if(k==='Home')go(0);else if(k==='End')go(N-1);

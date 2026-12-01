@@ -30,7 +30,7 @@ function staticAsset(request){
   if(!encoded)return json({message:'Файл олдсонгүй.'},404)
   let bytes=decodedAssets.get(key);if(!bytes){bytes=fromBase64(encoded);decodedAssets.set(key,bytes)}
   const headers={'content-type':assetMime(key),'cache-control':key==='/index.html'?'no-cache':'public, max-age=31536000, immutable','accept-ranges':'bytes',...securityHeaders}
-  if(key==='/presentations/cyber-intro-v2.html'){
+  if(key==='/presentations/cyber-intro-v3.html'){
     headers['x-frame-options']='SAMEORIGIN'
     headers['content-security-policy']="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; font-src data:; img-src data:; connect-src 'none'; frame-ancestors 'self'; base-uri 'none'; form-action 'none'"
   }

@@ -42,7 +42,7 @@ app.use((req,res,next)=>{
     'Permissions-Policy':'camera=(), microphone=(), geolocation=()',
     'Content-Security-Policy':"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; connect-src 'self'; frame-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
   })
-  if(req.path==='/presentations/cyber-intro-v2.html')res.set({
+  if(req.path==='/presentations/cyber-intro-v3.html')res.set({
     'X-Frame-Options':'SAMEORIGIN',
     'Content-Security-Policy':"default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; font-src data:; img-src data:; connect-src 'none'; frame-ancestors 'self'; base-uri 'none'; form-action 'none'"
   })

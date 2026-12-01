@@ -1,4 +1,4 @@
-export const introPresentationUrl='/presentations/cyber-intro-v2.html'
+export const introPresentationUrl='/presentations/cyber-intro-v3.html'
 
 export function hasIntroPresentation(lesson) {
   return lesson?.content?.some(story=>story.presentation==='cyber-intro')||lesson?.title==='Кибер аюулгүй байдал гэж юу вэ?'
