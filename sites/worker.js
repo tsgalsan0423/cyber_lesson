@@ -35,6 +35,7 @@ function staticAsset(request){
   let bytes=decodedAssets.get(key);if(!bytes){bytes=fromBase64(encoded);decodedAssets.set(key,bytes)}
   const headers={'content-type':assetMime(key),'cache-control':key==='/index.html'?'no-cache':'public, max-age=31536000, immutable','accept-ranges':'bytes',...securityHeaders}
   if(key==='/presentations/cyber-intro-v3.html'||revisedPresentationPaths.has(key)){
+    headers['cache-control']='no-cache'
     headers['x-frame-options']='SAMEORIGIN'
     headers['content-security-policy']="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src data:; img-src data:; connect-src 'none'; frame-ancestors 'self'; base-uri 'none'; form-action 'none'"
   }

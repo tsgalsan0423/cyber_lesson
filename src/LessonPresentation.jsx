@@ -12,6 +12,8 @@ export default function LessonPresentation({lesson,original=false,presentation=n
   const slides=useMemo(()=>lessonSlides(lesson),[lesson])
   const [index,setIndex]=useState(0),[revealed,setRevealed]=useState(false),[checked,setChecked]=useState([])
   const root=useRef(null),close=useRef(null),frame=useRef(null)
+  const syncContent=()=>frame.current?.contentWindow?.postMessage({type:'lesson-content-update',lesson},location.origin)
+  useEffect(()=>{if(usesHtml)syncContent()},[lesson,usesHtml])
   const visited=useRef(new Set([0]))
   const [allRead,setAllRead]=useState(false)
   const slide=slides[index]
@@ -67,7 +69,7 @@ export default function LessonPresentation({lesson,original=false,presentation=n
   }
   return <div className={`lp-shell${embedded?' lp-embedded':''}`} ref={root} role={embedded?'region':'dialog'} aria-modal={embedded?undefined:true} aria-label={lesson.title} onKeyDown={trapFocus}>
     {!embedded&&<div className="lp-header"><div className="lp-brand"><Shield size={23}/><b>ХУРДАН</b><span>КИБЕР СУРГАЛТ</span></div><div className="lp-tools"><span className="lp-level">{lesson.level||'Сургалт'}</span><button onClick={fullscreen} aria-label="Бүтэн дэлгэцээр үзэх"><Maximize size={20}/></button><button ref={close} onClick={onClose} aria-label="Хичээл рүү буцах"><X size={22}/></button></div></div>}
-    {usesHtml?<div className="lp-original"><iframe ref={frame} src={htmlPresentation.url} title={`${lesson.title} — ${htmlPresentation.slideCount} интерактив слайд`} sandbox="allow-scripts allow-same-origin" allow="fullscreen"/></div>:<>
+    {usesHtml?<div className="lp-original"><iframe ref={frame} src={`${htmlPresentation.url}?view=content-sync-v1`} onLoad={syncContent} title={`${lesson.title} — ${htmlPresentation.slideCount} интерактив слайд`} sandbox="allow-scripts allow-same-origin" allow="fullscreen"/></div>:<>
       <main className={`lp-stage lp-${slide.kind}`} tabIndex={0} key={index}>
         <section className="lp-copy"><div className="lp-kicker">{labels[slide.kind]}{slide.part&&` · ${slide.part}`}</div><h2>{slide.title}</h2>
           {slide.kind==='cover'&&<><RichText text={slide.text}/><div className="lp-meta">{lesson.duration&&<span>{lesson.duration}</span>}{lesson.category&&<span>{lesson.category}</span>}</div><button className="lp-action" onClick={()=>{move(1);root.current.querySelector('main')?.focus()}}>Хичээлээ эхлэх</button></>}
