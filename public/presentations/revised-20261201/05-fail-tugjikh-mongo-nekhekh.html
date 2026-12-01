@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="mn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>05. Файл түгжиж мөнгө нэхэх халдлага — сургалт</title>
+<link rel="stylesheet" href="/presentations/revised-20261201/assets/fdd672e67e867870e92c.css"></head>
+<body data-lesson-id="4">
+<div id="stage">
+ <div id="bgfx"></div>
+ <canvas id="gl"></canvas>
+ <div id="shade"></div>
+<section class="slide cov" data-type="cover" data-lvl="АНХАН ШАТ" data-wide="1">
+ <div class="col" style="top:176px;width:920px">
+  <div class="kick rv" style="--i:0">Хичээл 05 · Хортой програмаас сэргийлэх</div>
+  <h1 class="h1x rv" style="--i:1;--h1:78px">Файл түгжиж мөнгө <span class="g">нэхэх халдлага</span></h1>
+  <p class="lead rv" style="--i:2;max-width:800px">Файл түгжиж мөнгө нэхэх халдлагын явц, шинж тэмдэг, тархалтыг хязгаарлах болон мэдээлэх зөв алхмыг ойлгоно.</p>
+  <div class="chips rv" style="--i:3"><span class="chip"><i data-ic="school"></i>Анхан</span><span class="chip"><i data-ic="clock"></i>25–30 мин</span><span class="chip"><i data-ic="layers"></i>6 сэдэв · 5 дадлага · 4 асуулт</span></div>
+  <div class="start rv" style="--i:4"><span class="key">→</span><span class="key">Space</span> дараах <span style="width:18px"></span><span class="key">←</span> өмнөх <span style="width:18px"></span><span class="key">F</span> бүтэн дэлгэц</div>
+ </div>
+</section>
+
+<section class="slide" data-type="goals" data-lvl="ЗОРИЛГО">
+ <div class="col">
+  <div class="kick rv" style="--i:0">Зорилго</div>
+  <h2 class="rv" style="--i:1">Энэ хичээлийн <span class="g">дараа та</span></h2>
+  <div class="goals rv" style="--i:2"><div class="gl" data-i data-k="g0"><span class="n">01</span><p>Файл түгждэг хортой програмын эрсдэлийг ойлгох.</p></div><div class="gl" data-i data-k="g1"><span class="n">02</span><p>Өдөр тутмын хамгаалах дадлыг хэрэглэх.</p></div><div class="gl" data-i data-k="g2"><span class="n">03</span><p>Сэжигтэй үед ажлаа зогсоож, тусламж авах.</p></div></div>
+  <div class="tip2 rv mt2" style="--i:3"><i data-ic="hand"></i>Карт эсвэл 3D дугаар дээр дарж тодруулаарай</div>
+ </div>
+</section>
+
+<section class="slide" data-type="theory" data-lvl="ОНОЛ" data-steps="4">
+ <div class="col">
+  <div class="kick rv" style="--i:0">Онол · 01 / 06</div>
+  <h2 class="h2x rv" style="--i:1;--h2:54px">Файл түгждэг халдлага гэж юу вэ?</h2>
+  <div class="pts rv" style="--i:2"><div class="pt" data-i data-k="p0"><span class="pn">01</span><p>Хортой програм таны файлуудыг нээх боломжгүй болгож, буцааж өгөхийн тулд мөнгө нэхэж болно. Үүнийг файл түгжиж мөнгө нэхэх халдлага гэдэг.</p></div><div class="pt" data-i data-k="p1"><span class="pn">02</span><p>Зөвхөн нэг компьютер биш, түүнтэй холбогдсон ажлын файлуудад ч нөлөөлж болно.</p></div><div class="pt" data-i data-k="p2"><span class="pn">03</span><p>Мөнгө төлсөн ч файлыг буцааж авна гэсэн баталгаа байхгүй. Төлбөрийн шийдвэрийг ажилтан өөрөө гаргахгүй.</p></div></div>
+  <div class="proc rv" style="--i:3"><h4><i data-ic="list"></i>Халдлага хэрхэн явагддаг вэ?</h4><div class="ps" data-step="0"><span class="d">01</span><span>Хорт файл нээгдэх эсвэл сул тал ашиглагдана</span></div><div class="ps" data-step="1"><span class="d">02</span><span>Халдагч дотоод сүлжээнд тархахыг оролдоно</span></div><div class="ps" data-step="2"><span class="d">03</span><span>Файл хулгайлж, дараа нь түгжинэ</span></div><div class="ps" data-step="3"><span class="d">04</span><span>Мөнгө нэхэж, байгууллагын ажлыг зогсооно</span></div><span class="hint">→ / Space — дараагийн алхам</span></div>
+ </div>
+ 
+</section>
+
+<section class="slide" data-type="theory" data-lvl="ОНОЛ">
+ <div class="col">
+  <div class="kick rv" style="--i:0">Онол · 02 / 06</div>
+  <h2 class="h2x rv" style="--i:1;--h2:54px">Хортой програм хэрхэн орж ирдэг вэ?</h2>
+  <div class="pts rv" style="--i:2"><div class="pt" data-i data-k="p0"><span class="pn">01</span><p>Цахим шууданээр ирсэн хуурамч баримт, танихгүй татах холбоосоор орж ирж болно.</p></div><div class="pt" data-i data-k="p1"><span class="pn">02</span><p>Хууль бус, байгууллагаас зөвшөөрөөгүй програм суулгах нь эрсдэлтэй.</p></div><div class="pt" data-i data-k="p2"><span class="pn">03</span><p>Хүлээгээгүй файлыг нээхээс өмнө илгээгч болон хэрэгцээг нь шалгана.</p></div></div>
+  <div class="tip2 rv mt2" style="--i:3"><i data-ic="hand"></i>Карт эсвэл 3D дугаар дээр дарж тодруулаарай</div>
+ </div>
+ 
+</section>
+
+<section class="slide" data-type="theory" data-lvl="ОНОЛ">
+ <div class="col">
+  <div class="kick rv" style="--i:0">Онол · 03 / 06</div>
+  <h2 class="h2x rv" style="--i:1;--h2:54px">Өдөр тутам сэргийлэх гурван дадал</h2>
+  <div class="pts rv" style="--i:2"><div class="pt" data-i data-k="p0"><span class="pn">01</span><p>Програмын шинэчлэлтийг байгууллагын зааврын дагуу хийнэ.</p></div><div class="pt" data-i data-k="p1"><span class="pn">02</span><p>Өдөр тутмын ажилд бүх тохиргоо өөрчлөх эрхтэй бүртгэл хэрэглэхгүй. Ажилд шаардлагатай эрх хангалттай.</p></div><div class="pt" data-i data-k="p2"><span class="pn">03</span><p>Компьютерийн хамгаалах програмыг унтраахгүй. Програм суулгах шаардлагатай бол хариуцсан албан хаагчд хандана.</p></div></div>
+  <div class="tip2 rv mt2" style="--i:3"><i data-ic="hand"></i>Карт эсвэл 3D дугаар дээр дарж тодруулаарай</div>
+ </div>
+ 
+</section>
+
+<section class="slide" data-type="theory" data-lvl="ОНОЛ">
+ <div class="col">
+  <div class="kick rv" style="--i:0">Онол · 04 / 06</div>
+  <h2 class="h2x rv" style="--i:1;--h2:54px">Нөөц хуулбар яагаад хэрэгтэй вэ?</h2>
+  <div class="pts rv" style="--i:2"><div class="pt" data-i data-k="p0"><span class="pn">01</span><p>Нөөц хуулбар байвал гэмтсэн файлыг өмнөх байдлаар нь сэргээх боломжтой.</p></div><div class="pt" data-i data-k="p1"><span class="pn">02</span><p>Интернэт дэх хадгалах санд файл байлаа гээд үргэлж нөөцтэй гэсэн үг биш. Устгал, буруу өөрчлөлт тэнд бас давтагдаж болно.</p></div><div class="pt" data-i data-k="p2"><span class="pn">03</span><p>Байгууллагын нөөцлөх системд өмнөх хуулбар үлдэж байгаа эсэхийг хариуцсан ажилтнаас лавлана.</p></div></div>
+  <div class="tip2 rv mt2" style="--i:3"><i data-ic="hand"></i>Карт эсвэл 3D дугаар дээр дарж тодруулаарай</div>
+ </div>
+ 
+</section>
+
+<section class="slide" data-type="theory" data-lvl="ОНОЛ">
+ <div class="col">
+  <div class="kick rv" style="--i:0">Онол · 05 / 06</div>
+  <h2 class="h2x rv" style="--i:1;--h2:60px">Нөөцөөс сэргээж үзэх</h2>
+  <div class="pts rv" style="--i:2"><div class="pt" data-i data-k="p0"><span class="pn">01</span><p>Нөөц байгаа эсэхийг зөвхөн хавтасны нэрээр дүгнэхгүй.</p></div><div class="pt" data-i data-k="p1"><span class="pn">02</span><p>Зөвшөөрсөн туршилтын файлыг нөөцөөс сэргээж, нээгдэж байгаа эсэхийг шалгана.</p></div><div class="pt" data-i data-k="p2"><span class="pn">03</span><p>Ажлын эх файлыг дарж бичихгүй, тусдаа байршилд хариуцсан ажилтны заавраар туршина.</p></div></div>
+  <div class="tip2 rv mt2" style="--i:3"><i data-ic="hand"></i>Карт эсвэл 3D дугаар дээр дарж тодруулаарай</div>
+ </div>
+ 
+</section>
+
+<section class="slide" data-type="theory" data-lvl="ОНОЛ">
+ <div class="col">
+  <div class="kick rv" style="--i:0">Онол · 06 / 06</div>
+  <h2 class="h2x rv" style="--i:1;--h2:54px">Файл түгжигдвэл эхлээд хийх зүйл</h2>
+  <div class="pts rv" style="--i:2"><div class="pt" data-i data-k="p0"><span class="pn">01</span><p>Ажлаа зогсоож, байгууллагын зааврын дагуу сүлжээнээс тусгаарлана.</p></div><div class="pt" data-i data-k="p1"><span class="pn">02</span><p>Дэлгэц дээрх мэдэгдэл, болсон цагийг тэмдэглэж, мэдээллийн технологи хариуцсан албан хаагчд яаралтай мэдэгдэнэ.</p></div><div class="pt" data-i data-k="p2"><span class="pn">03</span><p>Файл устгах, компьютерийг дахин суулгах, мөнгө төлөхийг дур мэдэн хийхгүй. Унтраах эсэхийг хариуцсан ажилтнаас лавлана.</p></div></div>
+  <div class="tip2 rv mt2" style="--i:3"><i data-ic="hand"></i>Карт эсвэл 3D дугаар дээр дарж тодруулаарай</div>
+ </div>
+ 
+</section>
+
+<section class="slide" data-type="case" data-lvl="ДАДЛАГА" data-mid="1" data-steps="2">
+ <div class="col">
+  <div class="kick rv" style="--i:0">Бодит жишээ ба дадлага · 1 / 5</div>
+  <h2 class="h2x rv" style="--i:1;--h2:54px">Хортой програм хэрхэн орж ирдэг вэ?</h2>
+  <div class="case rv" style="--i:2"><div class="bar2"><i></i><i></i><i></i><span>ТОХИОЛДОЛ 01</span><em>● Анхаар</em></div><div class="bd"><p>“Нэхэмжлэх” гэсэн файл нээхэд хамгаалалтаа унтраахыг хүсэж байна.</p><p class=q>Та энэ үед юу хийх вэ?</p></div></div>
+  <div class="note c tsk rv" style="--i:3"><i data-ic="target"></i><div><b class="lb">ДААЛГАВАР</b>Эхлээд өөрийн хийх алхмыг бодоод, дараа нь тайлбартай харьцуулаарай.</div></div>
+  <div class="rvl rv" style="--i:4"><button class="rbtn2"><i data-ic="eye"></i><span>Тайлбарыг харах</span></button><span class="hint">эсвэл → дар</span></div>
+  <div class="ans"><div><div class="note"><i data-ic="shieldok"></i><div><b class="lb">ТАЙЛБАР · ЗӨВ ҮЙЛДЭЛ</b>Файлыг хааж, хамгаалалт унтраахгүйгээр хариуцсан албан хаагчд мэдэгдэнэ үү.</div></div></div></div>
+ </div>
+</section>
+
+<section class="slide" data-type="case" data-lvl="ДАДЛАГА" data-mid="1" data-steps="2">
+ <div class="col">
+  <div class="kick rv" style="--i:0">Бодит жишээ ба дадлага · 2 / 5</div>
+  <h2 class="h2x rv" style="--i:1;--h2:54px">Өдөр тутам сэргийлэх гурван дадал</h2>
+  <div class="case rv" style="--i:2"><div class="bar2"><i></i><i></i><i></i><span>ТОХИОЛДОЛ 02</span><em>● Анхаар</em></div><div class="bd"><p>Нэг програм суулгахын тулд “Бүх хамгаалалтыг түр унтраа” гэсэн заавар ирлээ.</p><p class=q>Та энэ үед юу хийх вэ?</p></div></div>
+  <div class="note c tsk rv" style="--i:3"><i data-ic="target"></i><div><b class="lb">ДААЛГАВАР</b>Эхлээд өөрийн хийх алхмыг бодоод, дараа нь тайлбартай харьцуулаарай.</div></div>
+  <div class="rvl rv" style="--i:4"><button class="rbtn2"><i data-ic="eye"></i><span>Тайлбарыг харах</span></button><span class="hint">эсвэл → дар</span></div>
+  <div class="ans"><div><div class="note"><i data-ic="shieldok"></i><div><b class="lb">ТАЙЛБАР · ЗӨВ ҮЙЛДЭЛ</b>Тэр зааврыг биелүүлэхгүйгээр програмыг зөвшөөрсөн эсэхийг лавлана уу.</div></div></div></div>
+ </div>
+</section>
+
+<section class="slide" data-type="case" data-lvl="ДАДЛАГА" data-mid="1" data-steps="2">
+ <div class="col">
+  <div class="kick rv" style="--i:0">Бодит жишээ ба дадлага · 3 / 5</div>
+  <h2 class="h2x rv" style="--i:1;--h2:54px">Нөөц хуулбар яагаад хэрэгтэй вэ?</h2>
+  <div class="case rv" style="--i:2"><div class="bar2"><i></i><i></i><i></i><span>ТОХИОЛДОЛ 03</span><em>● Анхаар</em></div><div class="bd"><p>Компьютер дээрх файл түгжигдэхэд интернэт дэх хавтсанд нь мөн түгжигдсэн хувилбар оржээ.</p><p class=q>Та энэ үед юу хийх вэ?</p></div></div>
+  <div class="note c tsk rv" style="--i:3"><i data-ic="target"></i><div><b class="lb">ДААЛГАВАР</b>Эхлээд өөрийн хийх алхмыг бодоод, дараа нь тайлбартай харьцуулаарай.</div></div>
+  <div class="rvl rv" style="--i:4"><button class="rbtn2"><i data-ic="eye"></i><span>Тайлбарыг харах</span></button><span class="hint">эсвэл → дар</span></div>
+  <div class="ans"><div><div class="note"><i data-ic="shieldok"></i><div><b class="lb">ТАЙЛБАР · ЗӨВ ҮЙЛДЭЛ</b>Өмнөх хувилбар эсвэл тусдаа нөөцөөс сэргээх боломжийг хариуцсан ажилтнаар шалгуулна уу.</div></div></div></div>
+ </div>
+</section>
+
+<section class="slide" data-type="case" data-lvl="ДАДЛАГА" data-mid="1" data-steps="2">
+ <div class="col">
+  <div class="kick rv" style="--i:0">Бодит жишээ ба дадлага · 4 / 5</div>
+  <h2 class="h2x rv" style="--i:1;--h2:54px">Нөөцөөс сэргээж үзэх</h2>
+  <div class="case rv" style="--i:2"><div class="bar2"><i></i><i></i><i></i><span>ТОХИОЛДОЛ 04</span><em>● Анхаар</em></div><div class="bd"><p>Нөөцлөх програм ажиллаж байгаа мэт боловч сэргээсэн файл нээгдэхгүй байна.</p><p class=q>Та энэ үед юу хийх вэ?</p></div></div>
+  <div class="note c tsk rv" style="--i:3"><i data-ic="target"></i><div><b class="lb">ДААЛГАВАР</b>Эхлээд өөрийн хийх алхмыг бодоод, дараа нь тайлбартай харьцуулаарай.</div></div>
+  <div class="rvl rv" style="--i:4"><button class="rbtn2"><i data-ic="eye"></i><span>Тайлбарыг харах</span></button><span class="hint">эсвэл → дар</span></div>
+  <div class="ans"><div><div class="note"><i data-ic="shieldok"></i><div><b class="lb">ТАЙЛБАР · ЗӨВ ҮЙЛДЭЛ</b>Алдааг хариуцсан албан хаагчд мэдэгдэж, ашиглаж болох нөөц байгаа эсэхийг шалгуулна уу.</div></div></div></div>
+ </div>
+</section>
+
+<section class="slide" data-type="case" data-lvl="ДАДЛАГА" data-mid="1" data-steps="2">
+ <div class="col">
+  <div class="kick rv" style="--i:0">Бодит жишээ ба дадлага · 5 / 5</div>
+  <h2 class="h2x rv" style="--i:1;--h2:54px">Файл түгжигдвэл эхлээд хийх зүйл</h2>
+  <div class="case rv" style="--i:2"><div class="bar2"><i></i><i></i><i></i><span>ТОХИОЛДОЛ 05</span><em>● Анхаар</em></div><div class="bd"><p>Олон файл гэнэт нээгдэхгүй болж, мөнгө төлөх тухай мэдэгдэл гарлаа.</p><p class=q>Та энэ үед юу хийх вэ?</p></div></div>
+  <div class="note c tsk rv" style="--i:3"><i data-ic="target"></i><div><b class="lb">ДААЛГАВАР</b>Эхлээд өөрийн хийх алхмыг бодоод, дараа нь тайлбартай харьцуулаарай.</div></div>
+  <div class="rvl rv" style="--i:4"><button class="rbtn2"><i data-ic="eye"></i><span>Тайлбарыг харах</span></button><span class="hint">эсвэл → дар</span></div>
+  <div class="ans"><div><div class="note"><i data-ic="shieldok"></i><div><b class="lb">ТАЙЛБАР · ЗӨВ ҮЙЛДЭЛ</b>Өөрөө засах оролдлого хийхгүйгээр болсон явдлыг яаралтай мэдээлнэ үү.</div></div></div></div>
+ </div>
+</section>
+
+<section class="slide sumx" data-type="summary" data-lvl="ГОЛ САНАА">
+ <div class="col">
+  <div class="kick rv" style="--i:0">Гол санаа</div>
+  <h2 class="rv" style="--i:1">Санаж <span class="gm">явах зүйлс</span></h2>
+  <div class="chk rv" style="--i:2"><div class="ck" data-i><div class="bx"><i data-ic="check"></i></div><b>Хүлээгээгүй файл, зөвшөөрөөгүй програмыг нээхгүй.</b></div><div class="ck" data-i><div class="bx"><i data-ic="check"></i></div><b>Шинэчлэлтийг байгууллагын заавраар хийж, нөөц хуулбараа шалгана.</b></div><div class="ck" data-i><div class="bx"><i data-ic="check"></i></div><b>Файл түгжигдвэл төлбөр төлөх гэж яарахгүй.</b></div><div class="ck" data-i><div class="bx"><i data-ic="check"></i></div><b>Сүлжээнээс салгах зэрэг арга хэмжээг байгууллагын заавраар хийж, даруй мэдээлнэ.</b></div></div>
+  <div class="ckc rv" style="--i:3"><b class="ckn">0</b>/ 4 тэмдэглэсэн · мөр бүр дээр дарж ойлгосноо тэмдэглээрэй</div>
+ </div>
+</section>
+
+<section class="slide" data-type="quiz" data-lvl="ШАЛГАЛТ" data-mid="1" data-steps="4">
+ <div class="col" style="top:116px">
+  <div class="kick rv" style="--i:0">Шалгалтын асуултууд</div>
+  <h2 class="rv" style="--i:1">Өөрийгөө <span class="g">шалгаарай</span></h2>
+  <div class="qhd rv" style="--i:2"><button class="qd" data-step="0">01</button><button class="qd" data-step="1">02</button><button class="qd" data-step="2">03</button><button class="qd" data-step="3">04</button><span class="qsc">ОНОО<b>0</b>/ 4</span></div>
+  <div class="qbox rv" style="--i:3"><div class="qq"><h3><small>АСУУЛТ 1 / 4</small>Файлууд интернэт дэх хавтастай автоматаар ижил болдог. Яагаад үүнийг дангаар нь нөөц гэж үзэж болохгүй вэ?</h3><div class="opts"><button class="op" data-ok="0"><span class="L">A</span><span>Интернэт хурдан учраас</span></button><button class="op" data-ok="1"><span class="L">B</span><span>Устгасан, гэмтсэн файл тэнд мөн давтагдаж болно</span></button><button class="op" data-ok="0"><span class="L">C</span><span>Тэр хавтас файл хадгалдаггүй</span></button></div><div class="qx"><div><div class="note"><i data-ic="spark"></i><div><b class="lb">ТАЙЛБАР</b>Өмнөх хувилбар үлдэж байгаа эсэх, тусдаа нөөц байгаа эсэхийг шалгана.</div></div></div></div></div><div class="qq"><h3><small>АСУУЛТ 2 / 4</small>Нөөц файлыг ашиглаж болохыг хэрхэн мэдэх вэ?</h3><div class="opts"><button class="op" data-ok="0"><span class="L">A</span><span>Хавтасны нэрийг харна</span></button><button class="op" data-ok="0"><span class="L">B</span><span>Хадгалах төхөөрөмжийн өнгийг харна</span></button><button class="op" data-ok="1"><span class="L">C</span><span>Зөвшөөрсөн файлыг сэргээж, нээж шалгана</span></button></div><div class="qx"><div><div class="note"><i data-ic="spark"></i><div><b class="lb">ТАЙЛБАР</b>Нөөцөөс файл сэргээж, уншиж чадвал ашиглаж болохыг шалгаж байна гэсэн үг.</div></div></div></div></div><div class="qq"><h3><small>АСУУЛТ 3 / 4</small>Файл түгжигдэж мөнгө шаардсан мэдэгдэл гарвал яах вэ?</h3><div class="opts"><button class="op" data-ok="1"><span class="L">A</span><span>Зааврын дагуу сүлжээнээс салгаж, хариуцсан албан хаагчд мэдэгдэнэ</span></button><button class="op" data-ok="0"><span class="L">B</span><span>Шууд мөнгө төлнө</span></button><button class="op" data-ok="0"><span class="L">C</span><span>Бүх файлаа устгана</span></button></div><div class="qx"><div><div class="note"><i data-ic="spark"></i><div><b class="lb">ТАЙЛБАР</b>Эрт мэдээлбэл бусад файл, төхөөрөмжийг хамгаалах арга хэмжээг хурдан авах боломжтой.</div></div></div></div></div><div class="qq"><h3><small>АСУУЛТ 4 / 4</small>Өдөр тутмын ажилд ямар бүртгэл хэрэглэх вэ?</h3><div class="opts"><button class="op" data-ok="0"><span class="L">A</span><span>Бүх тохиргоо өөрчлөх эрхтэй бүртгэл</span></button><button class="op" data-ok="1"><span class="L">B</span><span>Ажилд хэрэгтэй эрхтэй өөрийн бүртгэл</span></button><button class="op" data-ok="0"><span class="L">C</span><span>Хамт ажилладаг хүний бүртгэл</span></button></div><div class="qx"><div><div class="note"><i data-ic="spark"></i><div><b class="lb">ТАЙЛБАР</b>Хэрэгцээгүй өндөр эрх өгөхгүй байх нь хортой програмын учруулах хохирлыг багасгахад тусална.</div></div></div></div></div></div>
+  <div class="qfin"><i data-ic="badge"></i><span></span><button class="rbtn qreset">Дахин эхлэх</button></div>
+  <div class="qkeys rv" style="--i:4"><span class="key">A</span><span class="key">B</span><span class="key">C</span> хариулах · <span class="key">→</span> дараагийн асуулт</div>
+ </div>
+</section>
+
+<section class="slide endx" data-type="end" data-lvl="ДҮГНЭЛТ" data-wide="1">
+ <div class="col" style="top:200px">
+  <div class="kick rv" style="--i:0">Хичээл 05 · дууслаа</div>
+  <h1 class="rv" style="--i:1">Баярлалаа<span class="g">!</span></h1>
+  <p class="lead rv" style="--i:2">Та «<b>Файл түгжиж мөнгө нэхэх халдлага</b>» хичээлийг үзэж дууслаа. Сурсан дадлаа өдөр бүр хэрэгжүүлээрэй.</p>
+  <div class="res rv" style="--i:3">
+   <div class="card"><div class="k">ШАЛГАЛТ</div><div class="v qv">—</div><div class="s qs">Шалгалтын слайд дээр хариулаарай</div></div>
+   <div class="card"><div class="k">АГУУЛГА</div><div class="v">6<small>сэдэв</small></div><div class="s">5 дадлага · 4 гол санаа</div></div>
+  </div>
+  <div class="acts rv" style="--i:4"><a class="btnx restart" data-i href="#1"><i data-ic="refresh"></i>Эхнээс нь</a><button type="button"  class="btnx" data-i data-return-course><i data-ic="grid"></i>Бүх хичээл</button><button type="button" id="lesson-exam" class="btnx pri" disabled>Шалгалт руу орох</button></div>
+ </div>
+</section>
+
+ <div id="chrome">
+  <div class="brand"><svg class="i" viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6l7-3z"/></svg>КИБЕР АЮУЛГҮЙ БАЙДАЛ <span>· ХИЧЭЭЛ <b>05</b></span></div>
+  <div class="lvl" id="lvl">СУРГАЛТ</div>
+  <div class="bar"><button type="button"  class="nb" title="Бүх хичээл" data-return-course><svg class="i" viewBox="0 0 24 24"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg></button><div class="segs" id="segs"></div><div class="num"><b id="cur">01</b> / <span id="tot">00</span></div>
+   <button class="nb" id="prev" title="Өмнөх (←)"><svg class="i" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+   <button class="nb" id="next" title="Дараах (→, Space)"><svg class="i" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+   <button class="nb" id="fs" title="Бүтэн дэлгэц (F)"><svg class="i" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>
+ </div>
+</div>
+<script src="/presentations/revised-20261201/assets/8a5f7249903b54d30f79.js"></script>
+<script src="/presentations/revised-20261201/assets/3afc21cbb24bad0d58ee.js"></script>
+<script src="/presentations/revised-20261201/assets/d1765608f2847d7f34cc.js"></script>
+<script src="/presentations/revised-20261201/assets/886ec4f0722ef65e8e69.js"></script>
+<script src="/presentations/revised-20261201/assets/a04c2f806155f0b0a3ef.js"></script>
+<script src="/presentations/revised-20261201/assets/07f863e46813f20db3ea.js"></script>
+<script src="/presentations/revised-20261201/assets/82ccee1ed8b08d61b5da.js"></script></body></html>

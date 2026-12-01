@@ -2,7 +2,7 @@ import React,{useEffect,useRef,useState} from 'react'
 import {ArrowRight,Clock3,Maximize,Minimize,Shield,ShieldCheck,X} from 'lucide-react'
 import {RichText} from './TheoryContent.jsx'
 import LessonPresentation from './LessonPresentation.jsx'
-import {hasIntroPresentation} from './lessonPresentation.js'
+import {getLessonPresentation} from './lessonPresentation.js'
 import {randomQuiz,originalAnswers} from './quizOrder.js'
 
 export default function LessonModal({ lesson, onClose, onComplete, onIntegrityFailure }) {
@@ -116,7 +116,7 @@ export default function LessonModal({ lesson, onClose, onComplete, onIntegrityFa
     {expanded&&<div className="course-floating-controls"><button className="course-icon-button" aria-label="Жижигрүүлэх" onClick={toggleExpanded}><Minimize size={18}/></button><button className="course-icon-button" aria-label="Хаах" onClick={onClose}><X size={20}/></button></div>}
     <div className="lesson-scroll">
     {result?<div className="quiz-page"><div className="result-auto-close"><Clock3/> Хариуны цонх {resultSeconds??30} секундын дараа автоматаар хаагдана.</div><div className="story-visual">{result.completed?'🏆':'📚'}</div><h3>{result.score}% — {result.completed?'Тэнцсэн':'Тэнцсэнгүй'}</h3><p>{result.completed?'Энэ сэдвийн 100 XP таны ахицад тооцогдоно. Давтан үзэхэд XP нэмэгдэхгүй.':'Дүүргэх босго 50%. Тайлангаа уншаад сорилоо дахин өгөөрэй.'}</p>{questions.map((q,i)=>{const review=result.review?.[q.originalIndex];const correct=Number.isInteger(q.answer)&&q.answer>=0?q.answer:q.optionOrder.indexOf(review?.answer);return <div key={i} className="answer-review"><b>{answers[i]===correct?'✓':'✗'} {q.question}</b><p>Таны хариулт: {q.options[answers[i]]}</p><p>Зөв: {q.options[correct]}</p><RichText text={q.explain||review?.explain}/></div>})}</div>
-    :page===0?<LessonPresentation key={lesson.id} lesson={lesson} original={hasIntroPresentation(lesson)} embedded onClose={expanded?toggleExpanded:onClose} onReadComplete={()=>setTheoryReady(true)} onFinish={async()=>{setTheoryReady(true);if(document.fullscreenElement?.tagName==='IFRAME')try{await document.exitFullscreen()}catch{}requestExamStart()}}/>
+    :page===0?<LessonPresentation key={lesson.id} lesson={lesson} presentation={getLessonPresentation(lesson)} embedded onClose={expanded?toggleExpanded:onClose} onExit={onClose} onReadComplete={()=>setTheoryReady(true)} onFinish={async()=>{setTheoryReady(true);if(document.fullscreenElement?.tagName==='IFRAME')try{await document.exitFullscreen()}catch{}requestExamStart()}}/>
     :quiz?<div className="quiz-page"><div className="quiz-badge">АСУУЛТ {index+1} / {questions.length} · БОСГО 50%</div><h3>{quiz.question}</h3><div className="quiz-options">{quiz.options.map((option,i)=><button key={i} disabled={checked} onClick={()=>setAnswers(a=>{const copy=[...a];copy[index]=i;return copy})} className={`${answers[index]===i?'selected':''} ${checked&&i===quiz.answer?'correct':''} ${checked&&answers[index]===i&&i!==quiz.answer?'wrong':''}`}><span>{String.fromCharCode(65+i)}</span>{option}</button>)}</div>{checked&&<div className="quiz-result success"><b>{answers[index]===quiz.answer?'Зөв хариуллаа!':'Зөв хариултын тайлбар'}</b><RichText text={quiz.explain}/></div>}</div>
     :<div className="quiz-page"><h3>Агуулга бэлтгэгдэж байна</h3><p>Энэ хичээлийн сорил хараахан нэмэгдээгүй байна.</p></div>}
     {error&&<div role="alert" className="error">{error}</div>}

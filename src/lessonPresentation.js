@@ -1,7 +1,14 @@
+import {revisedPresentationCatalog} from '../shared/revised-presentation-catalog.js'
 export const introPresentationUrl='/presentations/cyber-intro-v3.html'
 
 export function hasIntroPresentation(lesson) {
   return lesson?.content?.some(story=>story.presentation==='cyber-intro')||lesson?.title==='Кибер аюулгүй байдал гэж юу вэ?'
+}
+
+export function getLessonPresentation(lesson){
+  if(hasIntroPresentation(lesson))return {url:introPresentationUrl,slideCount:15,channel:'cyber-intro',id:20}
+  if(!lesson?.content?.some(story=>story.presentation==='revised-3d-20261201'))return null
+  return revisedPresentationCatalog.find(c=>c.id===Number(lesson.id))||null
 }
 
 // Keep the saved lesson as the source of truth, including administrator edits.

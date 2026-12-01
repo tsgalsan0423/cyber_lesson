@@ -6,7 +6,9 @@ import './lesson-presentation.css'
 
 const labels={cover:'ОНОЛ',theory:'ОНОЛ',practice:'ОНОЛ · БОДИТ ЖИШЭЭ',summary:'ОНОЛ · ДАВТЛАГА'}
 
-export default function LessonPresentation({lesson,original=false,embedded=false,onClose,onReadComplete,onFinish}) {
+export default function LessonPresentation({lesson,original=false,presentation=null,embedded=false,onClose,onExit,onReadComplete,onFinish}) {
+  const htmlPresentation=presentation||(original?{url:introPresentationUrl,slideCount:15,channel:'cyber-intro',id:20}:null)
+  const usesHtml=!!htmlPresentation
   const slides=useMemo(()=>lessonSlides(lesson),[lesson])
   const [index,setIndex]=useState(0),[revealed,setRevealed]=useState(false),[checked,setChecked]=useState([])
   const root=useRef(null),close=useRef(null),frame=useRef(null)
@@ -16,31 +18,32 @@ export default function LessonPresentation({lesson,original=false,embedded=false
   const move=delta=>setIndex(current=>Math.max(0,Math.min(slides.length-1,current+delta)))
   useEffect(()=>{
     setRevealed(false)
-    if(original)return
+    if(usesHtml)return
     visited.current.add(index)
     const complete=visited.current.size===slides.length
     setAllRead(complete)
     if(complete&&index===slides.length-1)onReadComplete?.()
-  },[index,original,slides.length,onReadComplete])
+  },[index,usesHtml,slides.length,onReadComplete])
   useEffect(()=>{
-    if(!original)return
+    if(!usesHtml)return
     const progress=e=>{
       if(e.source!==frame.current?.contentWindow||e.origin!==location.origin)return
       const data=e.data
-      if(data?.type==='cyber-intro-close'){onClose?.();return}
-      if(!['cyber-intro-progress','cyber-intro-finish'].includes(data?.type)||data.total!==15||!Number.isInteger(data.slide)||data.slide<1||data.slide>15||!Number.isInteger(data.visited)||data.visited<1||data.visited>15)return
-      if(data.complete&&data.slide===15&&data.visited===15){onReadComplete?.();if(data.type==='cyber-intro-finish')(onFinish||onClose)?.()}
+      if(htmlPresentation.channel==='lesson-html'&&data?.lessonId!==htmlPresentation.id)return
+      if(data?.type===`${htmlPresentation.channel}-close`){(data.reason==='catalog'?(onExit||onClose):onClose)?.();return}
+      if(![`${htmlPresentation.channel}-progress`,`${htmlPresentation.channel}-finish`].includes(data?.type)||data.total!==htmlPresentation.slideCount||!Number.isInteger(data.slide)||data.slide<1||data.slide>htmlPresentation.slideCount||!Number.isInteger(data.visited)||data.visited<1||data.visited>htmlPresentation.slideCount)return
+      if(data.complete&&data.slide===htmlPresentation.slideCount&&data.visited===htmlPresentation.slideCount){onReadComplete?.();if(data.type===`${htmlPresentation.channel}-finish`)(onFinish||onClose)?.()}
     }
     window.addEventListener('message',progress)
     return()=>window.removeEventListener('message',progress)
-  },[original,onReadComplete,onFinish,onClose])
+  },[usesHtml,htmlPresentation?.channel,htmlPresentation?.id,htmlPresentation?.slideCount,onReadComplete,onFinish,onClose,onExit])
   useEffect(()=>{
     const previous=document.activeElement
     close.current?.focus()
     return()=>previous?.isConnected&&previous.focus?.()
   },[])
   useEffect(()=>{
-    if(original)return
+    if(usesHtml)return
     const keys=e=>{
       if(e.altKey||e.ctrlKey||e.metaKey||e.target.closest('input,textarea,select'))return
       if(e.key===' '&&e.target.closest('button,a,summary'))return
@@ -51,7 +54,7 @@ export default function LessonPresentation({lesson,original=false,embedded=false
     }
     window.addEventListener('keydown',keys)
     return()=>window.removeEventListener('keydown',keys)
-  },[original,slides.length])
+  },[usesHtml,slides.length])
   const trapFocus=e=>{
     if(embedded||e.key!=='Tab')return
     const nodes=[...root.current.querySelectorAll('button:not(:disabled),iframe,[tabindex="0"]')]
@@ -62,9 +65,9 @@ export default function LessonPresentation({lesson,original=false,embedded=false
   const fullscreen=async()=>{
     try{if(document.fullscreenElement)await document.exitFullscreen();else await root.current?.requestFullscreen?.()}catch{}
   }
-  return <div className={`lp-shell${embedded?' lp-embedded':''}`} ref={root} role={embedded?'region':'dialog'} aria-modal={embedded?undefined:true} aria-label={original?'Кибер аюулгүй байдал гэж юу вэ?':lesson.title} onKeyDown={trapFocus}>
-    {!embedded&&<div className="lp-header"><div className="lp-brand"><Shield size={23}/><b>ХУРДАН</b><span>КИБЕР СУРГАЛТ</span></div><div className="lp-tools"><span className="lp-level">{original?'Анхан · Дунд':lesson.level||'Сургалт'}</span><button onClick={fullscreen} aria-label="Бүтэн дэлгэцээр үзэх"><Maximize size={20}/></button><button ref={close} onClick={onClose} aria-label="Хичээл рүү буцах"><X size={22}/></button></div></div>}
-    {original?<div className="lp-original"><iframe ref={frame} src={introPresentationUrl} title="Кибер аюулгүй байдал гэж юу вэ? — 15 интерактив слайд" sandbox="allow-scripts allow-same-origin" allow="fullscreen"/></div>:<>
+  return <div className={`lp-shell${embedded?' lp-embedded':''}`} ref={root} role={embedded?'region':'dialog'} aria-modal={embedded?undefined:true} aria-label={lesson.title} onKeyDown={trapFocus}>
+    {!embedded&&<div className="lp-header"><div className="lp-brand"><Shield size={23}/><b>ХУРДАН</b><span>КИБЕР СУРГАЛТ</span></div><div className="lp-tools"><span className="lp-level">{lesson.level||'Сургалт'}</span><button onClick={fullscreen} aria-label="Бүтэн дэлгэцээр үзэх"><Maximize size={20}/></button><button ref={close} onClick={onClose} aria-label="Хичээл рүү буцах"><X size={22}/></button></div></div>}
+    {usesHtml?<div className="lp-original"><iframe ref={frame} src={htmlPresentation.url} title={`${lesson.title} — ${htmlPresentation.slideCount} интерактив слайд`} sandbox="allow-scripts allow-same-origin" allow="fullscreen"/></div>:<>
       <main className={`lp-stage lp-${slide.kind}`} tabIndex={0} key={index}>
         <section className="lp-copy"><div className="lp-kicker">{labels[slide.kind]}{slide.part&&` · ${slide.part}`}</div><h2>{slide.title}</h2>
           {slide.kind==='cover'&&<><RichText text={slide.text}/><div className="lp-meta">{lesson.duration&&<span>{lesson.duration}</span>}{lesson.category&&<span>{lesson.category}</span>}</div><button className="lp-action" onClick={()=>{move(1);root.current.querySelector('main')?.focus()}}>Хичээлээ эхлэх</button></>}
