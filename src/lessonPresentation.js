@@ -6,9 +6,12 @@ export function hasIntroPresentation(lesson) {
 }
 
 export function getLessonPresentation(lesson){
-  if(hasIntroPresentation(lesson))return {url:introPresentationUrl,slideCount:15,channel:'cyber-intro',id:20}
-  if(!lesson?.content?.some(story=>story.presentation==='revised-3d-20261201'))return null
-  return revisedPresentationCatalog.find(c=>c.id===Number(lesson.id))||null
+  // Editors normalize the text fields and discard unknown content properties.
+  // Keep an imported deck attached to its persistent lesson ID across those saves.
+  const revised=revisedPresentationCatalog.find(c=>c.id===Number(lesson?.id))
+  if(revised)return revised
+  if(Number(lesson?.id)===20||hasIntroPresentation(lesson))return {url:introPresentationUrl,slideCount:15,channel:'cyber-intro',id:20}
+  return null
 }
 
 // Keep the saved lesson as the source of truth, including administrator edits.

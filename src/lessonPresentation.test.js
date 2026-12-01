@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {lessonSlides,hasIntroPresentation} from './lessonPresentation.js'
+import {lessonSlides,hasIntroPresentation,getLessonPresentation} from './lessonPresentation.js'
 import {securityFoundationCourses} from '../server/security-foundations-course.js'
 import {additionalCourses} from '../server/additional-courses.js'
 import {cyberIntroCourse} from '../server/cyber-intro-course.js'
@@ -31,4 +31,18 @@ test('pagination preserves diagrams once, process once, and administrator edits'
   assert.equal(hasIntroPresentation(cyberIntroCourse),true)
   assert.equal(hasIntroPresentation(securityFoundationCourses[0]),false)
   assert.equal(lessonSlides({...lesson,content:[{...story,text:'Шинэчилсэн текст'}]})[1].points[0],'Шинэчилсэн текст')
+})
+
+
+test('editing a lesson never detaches its imported presentation',()=>{
+  const ids=[11,2,1,12,4,3,15,18,19,5,8,17,9,10,7,6]
+  for(const id of ids){
+    const edited={id:String(id),title:'Засварласан гарчиг',content:[{title:'Шинэ онол',text:'Админы зассан агуулга',task:'',icon:'shield',process:[],diagram:'',tone:'#22d3a7'}]}
+    const deck=getLessonPresentation(edited)
+    assert.equal(deck.id,id)
+    assert.equal(deck.channel,'lesson-html')
+  }
+  assert.match(getLessonPresentation({id:11,title:'CIA гурвал',content:[]}).url,/01-cia-gurval\.html$/)
+  assert.equal(getLessonPresentation({id:20,title:'Зассан суурь хичээл',content:[]}).channel,'cyber-intro')
+  assert.equal(getLessonPresentation({id:999,title:'Шинэ хичээл',content:[{presentation:'revised-3d-20261201'}]}),null)
 })
