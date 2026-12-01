@@ -1,4 +1,5 @@
 import bcrypt from 'bcryptjs'
+import {ensureCyberIntroCourse} from '../server/cyber-intro-course.js'
 import {canResetPassword,filterProgressUsers} from '../server/org-scope.js'
 import {mergeNewsWithCurated} from '../server/curated-international-news.js'
 import {combinedSecurityCourseTitle,consolidatedSecurityCourses,securityFoundationCourses} from '../server/security-foundations-course.js'
@@ -29,7 +30,7 @@ function staticAsset(request){
   if(!encoded)return json({message:'Файл олдсонгүй.'},404)
   let bytes=decodedAssets.get(key);if(!bytes){bytes=fromBase64(encoded);decodedAssets.set(key,bytes)}
   const headers={'content-type':assetMime(key),'cache-control':key==='/index.html'?'no-cache':'public, max-age=31536000, immutable','accept-ranges':'bytes',...securityHeaders}
-  if(key==='/presentations/cyber-intro-v1.html'){
+  if(key==='/presentations/cyber-intro-v2.html'){
     headers['x-frame-options']='SAMEORIGIN'
     headers['content-security-policy']="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; font-src data:; img-src data:; connect-src 'none'; frame-ancestors 'self'; base-uri 'none'; form-action 'none'"
   }
@@ -95,7 +96,9 @@ CREATE INDEX IF NOT EXISTS idx_notifications_created_at ON notifications(created
 const schemaVersion='2026-11-07-performance-v1'
 let schemaPromise
 const ensureSchema=env=>schemaPromise||(schemaPromise=(async()=>{
-  try{const current=await env.DB.prepare("SELECT value FROM system_meta WHERE key='schema_version'").first();if(current?.value===schemaVersion)return}catch{}
+  let current
+  try{current=await env.DB.prepare("SELECT value FROM system_meta WHERE key='schema_version'").first()}catch{}
+  if(current?.value===schemaVersion){await ensureCyberIntroCourse({run:(sql,args)=>env.DB.prepare(sql).bind(...args).run()});return}
   await env.DB.exec(schema)
   const columns=(await env.DB.prepare('PRAGMA table_info(news)').all()).results||[]
   if(!columns.some(column=>column.name==='news_type'))await env.DB.exec("ALTER TABLE news ADD COLUMN news_type TEXT NOT NULL DEFAULT 'organization'")
@@ -137,6 +140,7 @@ const ensureSchema=env=>schemaPromise||(schemaPromise=(async()=>{
     await env.DB.prepare('DELETE FROM lessons WHERE id=?').bind(duplicate.id).run()
   }
   if(addedCount)await env.DB.prepare("INSERT INTO notifications(type,title,message,target_url) VALUES('lesson_new','Шинэ хичээлүүд нэмэгдлээ',?,'#lessons')").bind(`CIA болон кибер халдлагын ${securityFoundationCourses.length} тусдаа хичээл`).run()
+  await ensureCyberIntroCourse({run:(sql,args)=>env.DB.prepare(sql).bind(...args).run()})
   await env.DB.prepare("INSERT INTO system_meta(key,value) VALUES('schema_version',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value").bind(schemaVersion).run()
 })())
 const all=async(env,sql,values=[])=>(await env.DB.prepare(sql).bind(...values).all()).results||[]

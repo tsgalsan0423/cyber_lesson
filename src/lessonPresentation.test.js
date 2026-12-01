@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import {lessonSlides,hasIntroPresentation} from './lessonPresentation.js'
 import {securityFoundationCourses} from '../server/security-foundations-course.js'
 import {additionalCourses} from '../server/additional-courses.js'
+import {cyberIntroCourse} from '../server/cyber-intro-course.js'
 import {curriculum} from '../server/curriculum.js'
 
 test('all existing lesson formats retain every theory paragraph and practice explanation',()=>{
@@ -27,6 +28,7 @@ test('pagination preserves diagrams once, process once, and administrator edits'
   assert.equal(slides.filter(s=>s.diagram).length,1)
   assert.equal(slides.filter(s=>s.process).length,1)
   assert.equal(hasIntroPresentation(lesson),false)
-  assert.equal(hasIntroPresentation(securityFoundationCourses[0]),true)
+  assert.equal(hasIntroPresentation(cyberIntroCourse),true)
+  assert.equal(hasIntroPresentation(securityFoundationCourses[0]),false)
   assert.equal(lessonSlides({...lesson,content:[{...story,text:'Шинэчилсэн текст'}]})[1].points[0],'Шинэчилсэн текст')
 })

@@ -1,7 +1,7 @@
-export const introPresentationUrl='/presentations/cyber-intro-v1.html'
+export const introPresentationUrl='/presentations/cyber-intro-v2.html'
 
 export function hasIntroPresentation(lesson) {
-  return ['Мэдээллийн аюулгүй байдал ба CIA гурвал','Мэдээлэл ба CIA гурвал'].includes(lesson?.title)
+  return lesson?.content?.some(story=>story.presentation==='cyber-intro')||lesson?.title==='Кибер аюулгүй байдал гэж юу вэ?'
 }
 
 // Keep the saved lesson as the source of truth, including administrator edits.
@@ -21,6 +21,6 @@ export function lessonSlides(lesson) {
     chunks.forEach((points,index)=>slides.push({...story,kind:'theory',points,part:chunks.length>1?`${index+1} / ${chunks.length}`:null,diagram:index===0?story.diagram:null,process:index===chunks.length-1?story.process:null}))
   }
   cases.forEach(story=>slides.push({...story,kind:'practice'}))
-  slides.push({kind:'summary',title:'Өдөр тутмын дадал',points:lesson.summary?.length?lesson.summary:content.map(s=>s.title),text:'Гол санаагаа давтаад хичээл рүү буцаж, шалгалтаа эхлүүлээрэй.'})
+  slides.push({kind:'summary',title:'Өдөр тутмын дадал',points:lesson.summary?.length?lesson.summary:content.map(s=>s.title),text:'Гол санаагаа давтаад шалгалтын хэсэгт шилжээрэй.'})
   return slides
 }

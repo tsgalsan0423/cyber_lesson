@@ -23,7 +23,7 @@ test('assets preserve exact content regardless of requested encoding',async()=>{
 
 
 test('intro deck and its scripts load with a narrowly scoped same-origin frame policy',async()=>{
-  const page=await fetchAsset('/presentations/cyber-intro-v1.html')
+  const page=await fetchAsset('/presentations/cyber-intro-v2.html')
   assert.equal(page.status,200)
   assert.match(page.headers.get('content-type'),/text\/html/)
   assert.equal(page.headers.get('x-frame-options'),'SAMEORIGIN')

@@ -1,3 +1,4 @@
+import {ensureCyberIntroCourse} from './cyber-intro-course.js'
 import express from 'express'
 import { installAnalytics } from './analytics.js'
 import { installAudit } from './audit.js'
@@ -40,6 +41,10 @@ app.use((req,res,next)=>{
     'X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY','Referrer-Policy':'no-referrer',
     'Permissions-Policy':'camera=(), microphone=(), geolocation=()',
     'Content-Security-Policy':"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; connect-src 'self'; frame-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+  })
+  if(req.path==='/presentations/cyber-intro-v2.html')res.set({
+    'X-Frame-Options':'SAMEORIGIN',
+    'Content-Security-Policy':"default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; font-src data:; img-src data:; connect-src 'none'; frame-ancestors 'self'; base-uri 'none'; form-action 'none'"
   })
   if(req.path.startsWith('/api/'))res.set('Cache-Control','no-store')
   if(req.secure)res.set('Strict-Transport-Security','max-age=31536000; includeSubDomains')
@@ -459,6 +464,7 @@ for(const [table,columns] of Object.entries({
     for(const [column,type] of Object.entries(columns))if(!existing.includes(column))await db.exec(`ALTER TABLE ${table} ADD COLUMN ${column} ${type}`)
   }
 }
+await ensureCyberIntroCourse(db)
 await installNotifications(app, db, auth)
 await installNews(app, db, auth, adminOnly)
 app.post('/api/auth/password',auth,async(req,res)=>{

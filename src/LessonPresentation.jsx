@@ -4,15 +4,38 @@ import TheoryContent,{RichText} from './TheoryContent.jsx'
 import {introPresentationUrl,lessonSlides} from './lessonPresentation.js'
 import './lesson-presentation.css'
 
-const labels={cover:'СУРГАЛТ',theory:'ОНОЛ',practice:'ДАДЛАГА',summary:'ГОЛ САНАА'}
+const labels={cover:'ОНОЛ',theory:'ОНОЛ',practice:'ОНОЛ · БОДИТ ЖИШЭЭ',summary:'ОНОЛ · ДАВТЛАГА'}
 
-export default function LessonPresentation({lesson,original=false,onClose}) {
+export default function LessonPresentation({lesson,original=false,embedded=false,onClose,onReadComplete,onFinish}) {
   const slides=useMemo(()=>lessonSlides(lesson),[lesson])
   const [index,setIndex]=useState(0),[revealed,setRevealed]=useState(false),[checked,setChecked]=useState([])
-  const root=useRef(null),close=useRef(null)
+  const root=useRef(null),close=useRef(null),frame=useRef(null)
+  const visited=useRef(new Set([0]))
+  const [htmlProgress,setHtmlProgress]=useState({slide:1,total:15,visited:1,complete:false})
+  const [allRead,setAllRead]=useState(false)
   const slide=slides[index]
   const move=delta=>setIndex(current=>Math.max(0,Math.min(slides.length-1,current+delta)))
-  useEffect(()=>{setRevealed(false)},[index])
+  useEffect(()=>{
+    setRevealed(false)
+    if(original)return
+    visited.current.add(index)
+    const complete=visited.current.size===slides.length
+    setAllRead(complete)
+    if(complete&&index===slides.length-1)onReadComplete?.()
+  },[index,original,slides.length,onReadComplete])
+  useEffect(()=>{
+    if(!original)return
+    const progress=e=>{
+      if(e.source!==frame.current?.contentWindow||e.origin!==location.origin)return
+      const data=e.data
+      if(data?.type==='cyber-intro-close'){onClose?.();return}
+      if(data?.type!=='cyber-intro-progress'||data.total!==15||!Number.isInteger(data.slide)||data.slide<1||data.slide>15||!Number.isInteger(data.visited)||data.visited<1||data.visited>15)return
+      setHtmlProgress(data)
+      if(data.complete&&data.slide===15&&data.visited===15)onReadComplete?.()
+    }
+    window.addEventListener('message',progress)
+    return()=>window.removeEventListener('message',progress)
+  },[original,onReadComplete,onClose])
   useEffect(()=>{
     const previous=document.activeElement
     close.current?.focus()
@@ -32,7 +55,7 @@ export default function LessonPresentation({lesson,original=false,onClose}) {
     return()=>window.removeEventListener('keydown',keys)
   },[original,slides.length])
   const trapFocus=e=>{
-    if(e.key!=='Tab')return
+    if(embedded||e.key!=='Tab')return
     const nodes=[...root.current.querySelectorAll('button:not(:disabled),iframe,[tabindex="0"]')]
     const first=nodes[0],last=nodes[nodes.length-1]
     if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}
@@ -41,15 +64,15 @@ export default function LessonPresentation({lesson,original=false,onClose}) {
   const fullscreen=async()=>{
     try{if(document.fullscreenElement)await document.exitFullscreen();else await root.current?.requestFullscreen?.()}catch{}
   }
-  return <div className="lp-shell" ref={root} role="dialog" aria-modal="true" aria-label={original?'Кибер аюулгүй байдал гэж юу вэ?':lesson.title} onKeyDown={trapFocus}>
-    <div className="lp-header"><div className="lp-brand"><Shield size={23}/><b>ХУРДАН</b><span>КИБЕР СУРГАЛТ</span></div><div className="lp-tools"><span className="lp-level">{original?'Анхан · Дунд':lesson.level||'Сургалт'}</span><button onClick={fullscreen} aria-label="Бүтэн дэлгэцээр үзэх"><Maximize size={20}/></button><button ref={close} onClick={onClose} aria-label="Хичээл рүү буцах"><X size={22}/></button></div></div>
-    {original?<div className="lp-original"><iframe src={introPresentationUrl} title="Кибер аюулгүй байдал гэж юу вэ? — 15 интерактив слайд" sandbox="allow-scripts allow-same-origin" allow="fullscreen"/><button className="lp-return" onClick={onClose}>Хичээл рүү буцах</button></div>:<>
+  return <div className={`lp-shell${embedded?' lp-embedded':''}`} ref={root} role={embedded?'region':'dialog'} aria-modal={embedded?undefined:true} aria-label={original?'Кибер аюулгүй байдал гэж юу вэ?':lesson.title} onKeyDown={trapFocus}>
+    {!embedded&&<div className="lp-header"><div className="lp-brand"><Shield size={23}/><b>ХУРДАН</b><span>КИБЕР СУРГАЛТ</span></div><div className="lp-tools"><span className="lp-level">{original?'Анхан · Дунд':lesson.level||'Сургалт'}</span><button onClick={fullscreen} aria-label="Бүтэн дэлгэцээр үзэх"><Maximize size={20}/></button><button ref={close} onClick={onClose} aria-label="Хичээл рүү буцах"><X size={22}/></button></div></div>}
+    {original?<div className="lp-original"><iframe ref={frame} src={introPresentationUrl} title="Кибер аюулгүй байдал гэж юу вэ? — 15 интерактив слайд" sandbox="allow-scripts allow-same-origin" allow="fullscreen"/><div className="lp-html-footer"><span>Үзсэн слайд: {htmlProgress.visited} / 15</span><button className="lp-action" disabled={!htmlProgress.complete} onClick={onFinish||onClose}>Шалгалт руу орох</button></div></div>:<>
       <main className={`lp-stage lp-${slide.kind}`} tabIndex={0} key={index}>
         <section className="lp-copy"><div className="lp-kicker">{labels[slide.kind]}{slide.part&&` · ${slide.part}`}</div><h2>{slide.title}</h2>
           {slide.kind==='cover'&&<><RichText text={slide.text}/><div className="lp-meta">{lesson.duration&&<span>{lesson.duration}</span>}{lesson.category&&<span>{lesson.category}</span>}</div><button className="lp-action" onClick={()=>{move(1);root.current.querySelector('main')?.focus()}}>Хичээлээ эхлэх</button></>}
           {slide.kind==='theory'&&<div className="lp-reading">{slide.points.map((point,i)=><div className="lp-point" key={i}><span className="lp-point-mark"/><RichText text={point}/></div>)}</div>}
           {slide.kind==='practice'&&<><RichText text={slide.text}/>{slide.task&&<div className="lp-task"><BookOpen size={22}/><RichText text={slide.task}/></div>}<button className="lp-action" onClick={()=>setRevealed(!revealed)} aria-expanded={revealed}>{revealed?'Тайлбарыг хураах':'Бодож үзээд тайлбарыг нээх'}</button></>}
-          {slide.kind==='summary'&&<><RichText text={slide.text}/><div className="lp-checklist">{slide.points.map((point,i)=><button key={i} aria-pressed={checked.includes(i)} onClick={()=>setChecked(current=>current.includes(i)?current.filter(n=>n!==i):[...current,i])}><span>{checked.includes(i)&&<Check size={18}/>}</span><RichText text={point}/></button>)}</div><button className="lp-action" onClick={onClose}>Хичээл рүү буцах</button></>}
+          {slide.kind==='summary'&&<><RichText text={slide.text}/><div className="lp-checklist">{slide.points.map((point,i)=><button key={i} aria-pressed={checked.includes(i)} onClick={()=>setChecked(current=>current.includes(i)?current.filter(n=>n!==i):[...current,i])}><span>{checked.includes(i)&&<Check size={18}/>}</span><RichText text={point}/></button>)}</div><button className="lp-action" disabled={!allRead} onClick={onFinish||onClose}>Шалгалт руу орох</button>{!allRead&&<p className="lp-read-hint">Бүх слайдыг үзсэний дараа шалгалт нээгдэнэ. Үзсэн: {visited.current.size} / {slides.length}</p>}</>}
         </section>
         <div className="lp-visual">
           {slide.kind==='cover'?<><div className="lp-orbit"><Shield size={106} strokeWidth={1}/><span className="lp-orbit-tag">МЭДЛЭГ · ДАДАЛ · ХАМГААЛАЛТ</span></div>{slide.points.length>0&&<div className="lp-objectives"><h3>Энэ хичээлийн дараа та</h3>{slide.points.map((point,i)=><RichText key={i} text={point}/>)}</div>}</>
