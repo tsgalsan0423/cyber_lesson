@@ -32,7 +32,7 @@ test('intro deck and its scripts load with a narrowly scoped same-origin frame p
   assert.doesNotMatch(page.headers.get('content-security-policy'),/script-src[^;]*unsafe-inline/)
   const html=await page.text()
   const scripts=[...html.matchAll(/<script src="([^"]+)"/g)].map(m=>m[1])
-  assert.equal(scripts.length,5)
+  assert.equal(scripts.length,6)
   for(const path of scripts){
     const script=await fetchAsset(path)
     assert.equal(script.status,200)

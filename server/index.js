@@ -1,3 +1,4 @@
+import {presentationChanges} from '../shared/presentation-edits.js'
 import {revisedPresentationCatalog} from '../shared/revised-presentation-catalog.js'
 import {ensureCyberIntroCourse} from './cyber-intro-course.js'
 import express from 'express'
@@ -588,6 +589,17 @@ app.post('/api/admin/lessons', auth, adminOnly, async (req, res) => {
   } catch (error) {
     res.status(400).json({ message: error.message })
   }
+})
+
+app.patch('/api/admin/lessons/:id/presentation', auth, adminOnly, async (req,res)=>{
+  try {
+    const row=await db.get('SELECT title,description,content_json,quiz_json FROM lessons WHERE id=?',[req.params.id])
+    if(!row)return res.status(404).json({message:'Хичээл олдсонгүй.'})
+    if(Number(req.params.id)!==20&&!revisedPresentationCatalog.some(c=>c.id===Number(req.params.id)))return res.status(400).json({message:'HTML слайд олдсонгүй.'})
+    const data=presentationChanges(row,req.body)
+    await db.run('UPDATE lessons SET title=?,description=?,content_json=?,quiz_json=? WHERE id=?',[data.title,data.description,data.content_json,data.quiz_json,req.params.id])
+    res.json({ok:true})
+  } catch(error){res.status(400).json({message:error.message})}
 })
 
 app.put('/api/admin/lessons/:id', auth, adminOnly, async (req, res) => {

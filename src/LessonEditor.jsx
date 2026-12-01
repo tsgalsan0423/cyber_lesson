@@ -3,6 +3,7 @@ import { ArrowDown, ArrowUp, Bold, BookOpen, CheckCircle2, FileQuestion, Image, 
 import {RichText} from './TheoryContent.jsx'
 import {getLessonPresentation} from './lessonPresentation.js'
 import './lesson-editor-preview.css'
+import SlideTextEditor from './SlideTextEditor.jsx'
 
 const imageOptions = Array.from({length:19}, (_, index) => `/images/topic-${index + 1}.svg`)
 const iconOptions = ['shield','book','search','lock','key','wifi','eye','bug','save','alert','user','settings','share','phone','spark']
@@ -165,7 +166,11 @@ function EditorPreview({tab,form,lessonId,onOpen}) {
   </aside>
 }
 
-export default function LessonEditor({lesson, request, onClose, onSaved, onPreview}) {
+export default function LessonEditor(props) {
+  return getLessonPresentation(props.lesson)?<SlideTextEditor {...props}/>:<LegacyLessonEditor {...props}/>
+}
+
+function LegacyLessonEditor({lesson, request, onClose, onSaved, onPreview}) {
   const [form, setForm] = useState(() => toForm(lesson))
   const [tab, setTab] = useState('theory')
   const [error, setError] = useState('')
