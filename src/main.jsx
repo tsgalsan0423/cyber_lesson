@@ -3,6 +3,8 @@ import { createRoot } from 'react-dom/client'
 import { Archive, ArchiveRestore, ArrowRight, BookOpen, Check, CheckCircle2, ChevronLeft, ChevronRight, Clock3, Edit3, Eye, EyeOff, GraduationCap, History, LayoutGrid, LockKeyhole, LogOut, Menu, Moon, Play, PlayCircle, Plus, Search, Shield, ShieldCheck, Sparkles, Sun, Trash2, User, Users, Video, X, Zap } from 'lucide-react'
 import './styles.css'
 import TheoryContent,{RichText} from './TheoryContent.jsx'
+import LessonPresentation from './LessonPresentation.jsx'
+import {hasIntroPresentation} from './lessonPresentation.js'
 import Notifications from './Notifications.jsx'
 import './home-media.css'
 import './phishing-code-video.css'
@@ -241,6 +243,7 @@ function Auth({ onAuth, adminOnly=false, notice, theme, toggleTheme }) {
 
 const stepEmoji={mail:'📨',search:'🔎',shield:'🛡️',key:'🔑',lock:'🔐',spark:'✨',wifi:'📡',eye:'👀',bug:'🦠',save:'💾',alert:'🚨',user:'🕵️',settings:'⚙️',share:'📱',unplug:'🔌',phone:'📞'}
 function LessonModal({ lesson, onClose, onComplete, onIntegrityFailure }) {
+  const [presentation,setPresentation]=useState(null)
   const [questions,setQuestions]=useState(()=>randomQuiz(lesson?.quiz||[]))
   const [page,setPage]=useState(0), [answers,setAnswers]=useState([]), [checked,setChecked]=useState(false)
   const [result,setResult]=useState(null), [saving,setSaving]=useState(false), [error,setError]=useState('')
@@ -254,10 +257,10 @@ function LessonModal({ lesson, onClose, onComplete, onIntegrityFailure }) {
     if (!lesson) return
     const previous=document.body.style.overflow
     document.body.style.overflow='hidden'
-    const escape=e=>{if(e.key==='Escape'){if(examStartMode)setExamStartMode(null);else onClose()}}
+    const escape=e=>{if(e.key==='Escape'){if(presentation)setPresentation(null);else if(examStartMode)setExamStartMode(null);else onClose()}}
     window.addEventListener('keydown',escape)
     return()=>{document.body.style.overflow=previous;window.removeEventListener('keydown',escape)}
-  },[lesson?.id,onClose,examStartMode])
+  },[lesson?.id,onClose,examStartMode,presentation])
   const theory=lesson?.content||[]
   const cases=(Array.isArray(lesson?.cases)&&lesson.cases.length?lesson.cases:theory.filter(s=>s.example).map(s=>({...s,title:s.title,text:s.example,explanation:s.text,example:null}))).map(s=>({...s,case:true}))
   const steps=[...theory,...cases,{title:'Гол санаа — шалгалтын өмнө давтах',text:(lesson?.summary||[]).map(s=>'• '+s).join('\n'),icon:'book',review:true}]
@@ -335,15 +338,16 @@ function LessonModal({ lesson, onClose, onComplete, onIntegrityFailure }) {
     }catch(e){setError(e.message)}finally{setSaving(false)}
   }
   const next=()=>{setPage(p=>p+1);setChecked(false)}
+  if(presentation)return <LessonPresentation lesson={lesson} original={presentation==='original'} onClose={()=>setPresentation(null)}/>
   return <div className="modal-bg lesson-modal-bg"><div className="interactive-modal expanded-lesson" role="dialog" aria-modal="true" aria-label={lesson.title} style={{'--lesson-accent':lesson.accent}}>
     {screenShield&&<div className="exam-screen-shield" role="alert" aria-label="Шалгалт зогслоо">{guardError&&<><ShieldCheck/><h2>Оноог хадгалж чадсангүй</h2><p>{guardError}</p><button className="primary" onClick={()=>retryGuardRef.current?.()}>Дахин хадгалах</button></>}</div>}
     {examStartMode&&<div className="exam-warning-backdrop"><section className="exam-start-warning" role="alertdialog" aria-modal="true" aria-labelledby="exam-warning-title"><span className="exam-warning-icon"><Shield/></span><div className="eyebrow">ШАЛГАЛТЫН ЖУРАМ</div><h2 id="exam-warning-title">Шалгалт эхлэхээс өмнө дараах зүйлсийг анхаарна уу</h2><ul><li>Шалгалтын үед шалгалтын цонхоос гарах, өөр хэсэгт дарах, browser солих гэх мэт үйлдэл хийх үед шалгалтаас гаргаж, тухайн шалгалтын оноог <b>0</b> болгоно.</li><li>Copy, cut, paste, текст сонгох гэх мэт үйлдлүүд хийх боломжгүй.</li><li>Шалгалтаас гарсан тохиолдолд дахин өгөх боломжтой.</li><li>Шалгалт дууссанаас хойш 30 секундын дараа шалгалтын хариуг харуулсан цонх автоматаар хаагдана.</li></ul><label className="exam-consent"><input type="checkbox" checked={examConsent} onChange={e=>setExamConsent(e.target.checked)}/><span>Дээрх нөхцөлийг уншиж, зөвшөөрч байна.</span></label><div className="exam-warning-actions"><button className="back" onClick={()=>setExamStartMode(null)}>Буцах</button><button className="primary" disabled={!examConsent} onClick={confirmExamStart}>Зөвшөөрч эхлэх <ArrowRight/></button></div></section></div>}
     <button className="modal-close" aria-label="Хаах" onClick={onClose}><X/></button>
-    <div className="lesson-modal-top"><span>{lesson.category} · {phase} · {questions.length} асуулт</span><h2>{lesson.title}</h2><div className="lesson-dots">{[null,...steps,...questions].map((_,i)=><i key={i} className={i<=page?'active':''}/>)}</div></div>
+    <div className="lesson-modal-top"><span>{lesson.category} · {phase} · {questions.length} асуулт</span><h2>{lesson.title}</h2>{!isQuiz&&<button className="lesson-slides-toggle" onClick={()=>setPresentation('lesson')}>Слайдаар үзэх</button>}<div className="lesson-dots">{[null,...steps,...questions].map((_,i)=><i key={i} className={i<=page?'active':''}/>)}</div></div>
     <div className="lesson-phases four-phases" aria-label="Хичээлийн бүтэц">{phaseTabs.map(([label,target],i)=><button key={label} className={phase===label?'active':''} disabled={saving||result!==null||isQuiz} onClick={()=>{if(target===quizStart)requestExamStart();else{setPage(target);setChecked(false)}}}>{i+1}. {label}</button>)}</div>
     <div className="lesson-scroll">
     {result?<div className="quiz-page"><div className="result-auto-close"><Clock3/> Хариуны цонх {resultSeconds??30} секундын дараа автоматаар хаагдана.</div><div className="story-visual">{result.completed?'🏆':'📚'}</div><h3>{result.score}% — {result.completed?'Тэнцсэн':'Тэнцсэнгүй'}</h3><p>{result.completed?'Энэ сэдвийн 100 XP таны ахицад тооцогдоно. Давтан үзэхэд XP нэмэгдэхгүй.':'Дүүргэх босго 50%. Тайлангаа уншаад сорилоо дахин өгөөрэй.'}</p>{questions.map((q,i)=>{const review=result.review?.[q.originalIndex];const correct=Number.isInteger(q.answer)&&q.answer>=0?q.answer:q.optionOrder.indexOf(review?.answer);return <div key={i} className="answer-review"><b>{answers[i]===correct?'✓':'✗'} {q.question}</b><p>Таны хариулт: {q.options[answers[i]]}</p><p>Зөв: {q.options[correct]}</p><RichText text={q.explain||review?.explain}/></div>})}</div>
-    :page===0?<div className="story-page lesson-about"><img className="topic-banner" src={lesson.image_url||`/images/topic-${((lesson.id-1)%6)+1}.svg`} alt={lesson.title}/><div className="story-count">ХИЧЭЭЛИЙН ТУХАЙ</div><h3>{lesson.title}</h3><p>{lesson.description}</p><div className="lesson-about-meta"><span><b>Ангилал</b>{lesson.category}</span><span><b>Түвшин</b>{lesson.level}</span><span><b>Хугацаа</b>{lesson.duration}</span></div><section className="answer-review"><h3>Энэ хичээлийн дараа та</h3><RichText text={(lesson.objectives||[]).map(s=>'• '+s).join('\n')||'• Энэ сэдвийн гол эрсдэл болон хамгаалах аргыг ойлгоно.'}/></section></div>
+    :page===0?<div className="story-page lesson-about"><img className="topic-banner" src={lesson.image_url||`/images/topic-${((lesson.id-1)%6)+1}.svg`} alt={lesson.title}/><div className="story-count">ХИЧЭЭЛИЙН ТУХАЙ</div><h3>{lesson.title}</h3><p>{lesson.description}</p><section className="presentation-launch"><h4>Интерактив слайд сургалт</h4><p>Гол ойлголт, бодит жишээ, дадлага ажлаа слайд хэлбэрээр үзээрэй.</p><div><button onClick={()=>setPresentation('lesson')}>Слайдаар үзэх</button>{hasIntroPresentation(lesson)&&<button onClick={()=>setPresentation('original')}>Кибер аюулгүй байдал гэж юу вэ? · 15 слайд</button>}</div></section><div className="lesson-about-meta"><span><b>Ангилал</b>{lesson.category}</span><span><b>Түвшин</b>{lesson.level}</span><span><b>Хугацаа</b>{lesson.duration}</span></div><section className="answer-review"><h3>Энэ хичээлийн дараа та</h3><RichText text={(lesson.objectives||[]).map(s=>'• '+s).join('\n')||'• Энэ сэдвийн гол эрсдэл болон хамгаалах аргыг ойлгоно.'}/></section></div>
     :story?.review?<div className="story-page"><h3>{story.title}</h3><RichText text={story.text}/><p>Эдгээр ойлголтоо давтаад шалгалтаа эхлүүлээрэй.</p></div>
     :story?<div className="story-page"><img className="topic-banner" src={lesson.image_url||`/images/topic-${((lesson.id-1)%6)+1}.svg`} alt={lesson.title}/><div className="story-count">{phase.toUpperCase()} {story.case?page-practiceStart+1:page} / {story.case?cases.length:theory.length}</div><h3>{stepEmoji[story.icon]||'🛡️'} {story.title}</h3>{story.case?<RichText text={story.text}/>:<TheoryContent story={story}/>}{story.case&&<details className="lesson-example"><summary>Дадлага ажлын тайлбар харах</summary><TheoryContent story={{title:story.title,text:story.explanation||story.solution||''}}/></details>}</div>
     :quiz?<div className="quiz-page"><div className="quiz-badge">АСУУЛТ {index+1} / {questions.length} · БОСГО 50%</div><h3>{quiz.question}</h3><div className="quiz-options">{quiz.options.map((option,i)=><button key={i} disabled={checked} onClick={()=>setAnswers(a=>{const copy=[...a];copy[index]=i;return copy})} className={`${answers[index]===i?'selected':''} ${checked&&i===quiz.answer?'correct':''} ${checked&&answers[index]===i&&i!==quiz.answer?'wrong':''}`}><span>{String.fromCharCode(65+i)}</span>{option}</button>)}</div>{checked&&<div className="quiz-result success"><b>{answers[index]===quiz.answer?'Зөв хариуллаа!':'Зөв хариултын тайлбар'}</b><RichText text={quiz.explain}/></div>}</div>

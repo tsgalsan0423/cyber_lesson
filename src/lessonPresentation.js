@@ -1,0 +1,26 @@
+export const introPresentationUrl='/presentations/cyber-intro-v1.html'
+
+export function hasIntroPresentation(lesson) {
+  return ['Мэдээллийн аюулгүй байдал ба CIA гурвал','Мэдээлэл ба CIA гурвал'].includes(lesson?.title)
+}
+
+// Keep the saved lesson as the source of truth, including administrator edits.
+export function lessonSlides(lesson) {
+  const content=Array.isArray(lesson?.content)?lesson.content:[]
+  const cases=Array.isArray(lesson?.cases)&&lesson.cases.length?lesson.cases:content.filter(s=>s.example).map(s=>({...s,text:s.example,explanation:s.text}))
+  const slides=[{kind:'cover',title:lesson.title,text:lesson.description,points:lesson.objectives||[]}]
+  for(const story of content) {
+    const paragraphs=String(story.text||'').split(/\n+/).map(s=>s.trim()).filter(Boolean)
+    const chunks=[]
+    let chunk=[],length=0
+    for(const text of paragraphs) {
+      if(chunk.length&&(chunk.length>=3||length+text.length>650)){chunks.push(chunk);chunk=[];length=0}
+      chunk.push(text);length+=text.length
+    }
+    if(chunk.length||!chunks.length)chunks.push(chunk)
+    chunks.forEach((points,index)=>slides.push({...story,kind:'theory',points,part:chunks.length>1?`${index+1} / ${chunks.length}`:null,diagram:index===0?story.diagram:null,process:index===chunks.length-1?story.process:null}))
+  }
+  cases.forEach(story=>slides.push({...story,kind:'practice'}))
+  slides.push({kind:'summary',title:'Өдөр тутмын дадал',points:lesson.summary?.length?lesson.summary:content.map(s=>s.title),text:'Гол санаагаа давтаад хичээл рүү буцаж, шалгалтаа эхлүүлээрэй.'})
+  return slides
+}

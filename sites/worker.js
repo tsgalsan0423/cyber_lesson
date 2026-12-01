@@ -29,6 +29,10 @@ function staticAsset(request){
   if(!encoded)return json({message:'Файл олдсонгүй.'},404)
   let bytes=decodedAssets.get(key);if(!bytes){bytes=fromBase64(encoded);decodedAssets.set(key,bytes)}
   const headers={'content-type':assetMime(key),'cache-control':key==='/index.html'?'no-cache':'public, max-age=31536000, immutable','accept-ranges':'bytes',...securityHeaders}
+  if(key==='/presentations/cyber-intro-v1.html'){
+    headers['x-frame-options']='SAMEORIGIN'
+    headers['content-security-policy']="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; font-src data:; img-src data:; connect-src 'none'; frame-ancestors 'self'; base-uri 'none'; form-action 'none'"
+  }
   const range=request.headers.get('range')?.match(/^bytes=(\d*)-(\d*)$/)
   if(range){const start=range[1]?Number(range[1]):0,end=range[2]?Math.min(Number(range[2]),bytes.length-1):bytes.length-1;if(start> end||start>=bytes.length)return response(null,416,{'content-range':`bytes */${bytes.length}`});headers['content-range']=`bytes ${start}-${end}/${bytes.length}`;headers['content-length']=String(end-start+1);return response(bytes.slice(start,end+1),206,headers)}
   headers['content-length']=String(bytes.length);return response(request.method==='HEAD'?null:bytes,200,headers)
