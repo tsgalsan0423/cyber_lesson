@@ -1,4 +1,5 @@
 import bcrypt from 'bcryptjs'
+import {retireLegacyLessons} from './retire-legacy-lessons.js'
 import {ensureCyberIntroCourse} from '../server/cyber-intro-course.js'
 import {canResetPassword,filterProgressUsers} from '../server/org-scope.js'
 import {mergeNewsWithCurated} from '../server/curated-international-news.js'
@@ -98,7 +99,7 @@ let schemaPromise
 const ensureSchema=env=>schemaPromise||(schemaPromise=(async()=>{
   let current
   try{current=await env.DB.prepare("SELECT value FROM system_meta WHERE key='schema_version'").first()}catch{}
-  if(current?.value===schemaVersion){await ensureCyberIntroCourse({run:(sql,args)=>env.DB.prepare(sql).bind(...args).run()});return}
+  if(current?.value===schemaVersion){await ensureCyberIntroCourse({run:(sql,args)=>env.DB.prepare(sql).bind(...args).run()});await retireLegacyLessons(env.DB);return}
   await env.DB.exec(schema)
   const columns=(await env.DB.prepare('PRAGMA table_info(news)').all()).results||[]
   if(!columns.some(column=>column.name==='news_type'))await env.DB.exec("ALTER TABLE news ADD COLUMN news_type TEXT NOT NULL DEFAULT 'organization'")
@@ -141,6 +142,7 @@ const ensureSchema=env=>schemaPromise||(schemaPromise=(async()=>{
   }
   if(addedCount)await env.DB.prepare("INSERT INTO notifications(type,title,message,target_url) VALUES('lesson_new','Шинэ хичээлүүд нэмэгдлээ',?,'#lessons')").bind(`CIA болон кибер халдлагын ${securityFoundationCourses.length} тусдаа хичээл`).run()
   await ensureCyberIntroCourse({run:(sql,args)=>env.DB.prepare(sql).bind(...args).run()})
+  await retireLegacyLessons(env.DB)
   await env.DB.prepare("INSERT INTO system_meta(key,value) VALUES('schema_version',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value").bind(schemaVersion).run()
 })())
 const all=async(env,sql,values=[])=>(await env.DB.prepare(sql).bind(...values).all()).results||[]
