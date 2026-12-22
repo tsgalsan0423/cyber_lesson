@@ -98,7 +98,7 @@ export async function installAnalytics(app, db, auth, adminOnly) {
     const students=reports.filter(u=>u.role==='student')
     const studentIds=new Set(students.map(u=>u.id))
     const studentAttempts=attempts.filter(a=>studentIds.has(a.user_id))
-    const daily = db.dialect === 'postgres' ? await db.all(`SELECT to_char(day, 'YYYY-MM-DD') day,
+    const daily = db.dialect === 'postgres' ? await db.all(`SELECT to_char(day, 'YYYY-MM-DD') AS day,
       (SELECT count(DISTINCT e.user_id) FROM login_events e JOIN users u ON u.id=e.user_id
        WHERE u.role='student' AND date(e.created_at)=day::date) users
       FROM generate_series(current_date - interval '6 days', current_date, interval '1 day') day`)

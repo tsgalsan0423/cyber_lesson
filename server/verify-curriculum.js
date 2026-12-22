@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
+import { randomBytes } from 'node:crypto'
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
@@ -9,8 +10,9 @@ import {randomQuiz,originalAnswers} from '../src/quizOrder.js'
 
 const directory = mkdtempSync(path.join(tmpdir(), 'securelab-check-'))
 const port = 3197
+const adminPassword = `${randomBytes(12).toString('base64url')}-aA1`
 const server = spawn(process.execPath, ['server/index.js'], {
-  env: {...process.env, PORT: String(port), DATABASE_PATH: path.join(directory,'test.db')},
+  env: {...process.env, PORT: String(port), ADMIN_PASSWORD: adminPassword, DATABASE_PATH: path.join(directory,'test.db')},
   stdio: ['ignore','pipe','pipe']
 })
 let token
@@ -28,7 +30,7 @@ try {
     server.stdout.once('data',()=>{clearTimeout(timer);resolve()})
     server.stderr.on('data',data=>process.stderr.write(data))
   })
-  const login = await call('/auth/login',{identifier:'Galsan',password:'Galsan0423'})
+  const login = await call('/auth/login',{identifier:'Galsan',password:adminPassword})
   assert.equal(login.status,200)
   token=(await login.json()).token
   assert.equal(login.headers.get('x-content-type-options'),'nosniff')
@@ -194,7 +196,7 @@ try {
   assert.equal((await call('/lessons')).status,200)
   token=adminToken
   assert.equal((await call('/admin/analytics')).status,200,'Other users remain signed in')
-  assert.equal((await call('/auth/login',{identifier:'Galsan',password:'Galsan0423'})).status,200)
+  assert.equal((await call('/auth/login',{identifier:'Galsan',password:adminPassword})).status,200)
   const dataImage='data:image/svg+xml;base64,'+Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 9"><rect width="16" height="9" fill="#2563eb"/></svg>').toString('base64')
   const authoredLesson={
     title:'Админы гараар үүсгэсэн сургалт',

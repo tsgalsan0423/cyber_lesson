@@ -11,18 +11,25 @@ import { createDatabase } from './db.js'
 import { canResetPassword } from './org-scope.js'
 import bcrypt from 'bcryptjs'
 import jwt from 'jsonwebtoken'
+import { randomBytes } from 'node:crypto'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
-const db = createDatabase()
 const app = express()
 const PORT = process.env.PORT || 3001
 const JWT_SECRET = process.env.JWT_SECRET || 'dev-secret-change-in-production'
 const PRODUCTION = process.env.NODE_ENV === 'production'
 if(PRODUCTION&&(JWT_SECRET==='dev-secret-change-in-production'||Buffer.byteLength(JWT_SECRET)<32)) throw new Error('Production орчинд 32+ тэмдэгттэй JWT_SECRET тохируулна уу.')
+// Without this, a container would silently write to a SQLite file that is lost on every redeploy.
+if(PRODUCTION&&!process.env.DATABASE_URL&&!process.env.DATABASE_PATH) throw new Error('Production орчинд DATABASE_URL тохируулна уу.')
+// Number of reverse proxies in front of the app. Must be exact: too high lets clients spoof their IP via X-Forwarded-For.
+const TRUST_PROXY = process.env.TRUST_PROXY || '0'
+if(!/^\d$/.test(TRUST_PROXY)) throw new Error('TRUST_PROXY нь урд байгаа proxy-ийн тоо (0–9) байна.')
+const db = createDatabase()
 
 app.disable('x-powered-by')
+app.set('trust proxy', Number(TRUST_PROXY))
 app.use((req,res,next)=>{
   res.set({
     'X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY','Referrer-Policy':'no-referrer',
@@ -244,21 +251,25 @@ if (!await db.get('SELECT version FROM curriculum_migrations WHERE version=?', [
   if (db.dialect === 'postgres') await db.exec("SELECT setval(pg_get_serial_sequence('lessons','id'), (SELECT COALESCE(MAX(id), 1) FROM lessons), true)")
 }
 await installPlainLanguage(db)
-const existingAdmin = await db.get("SELECT id,password_hash FROM users WHERE lower(username) = lower('Galsan') OR lower(email) = lower('admin@securelab.mn')")
-if (existingAdmin) {
-  if(PRODUCTION&&await bcrypt.compare('Galsan0423',existingAdmin.password_hash))throw new Error('Production эхлүүлэхийн өмнө development админы нууц үгийг солино уу.')
-} else {
-  const initialAdminPassword=process.env.ADMIN_PASSWORD||(PRODUCTION?null:'Galsan0423')
-  if(!initialAdminPassword)throw new Error('Анхны админ үүсгэхийн тулд ADMIN_PASSWORD тохируулна уу.')
-  const adminPassword = bcrypt.hashSync(initialAdminPassword, 12)
-  await db.run("INSERT INTO users (name, username, email, password_hash, role) VALUES ('Galsan', 'Galsan', 'admin@securelab.mn', ?, 'admin')", [adminPassword])
-}
-
 const passwordError=password=>{
   if(typeof password!=='string'||Buffer.byteLength(password)>72||password.length<12)return 'Нууц үг 12–72 тэмдэгт байна.'
   if(!/[a-z]/.test(password)||!/[A-Z]/.test(password)||!/[0-9]/.test(password)||!/[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>/?`~]/.test(password))return 'Нууц үг том, жижиг үсэг, тоо, тусгай тэмдэгт агуулна.'
   return ''
 }
+const existingAdmin = await db.get("SELECT id FROM users WHERE role='admin' OR lower(username) = lower('Galsan') OR lower(email) = lower('admin@securelab.mn')")
+if (!existingAdmin) {
+  let initialAdminPassword=process.env.ADMIN_PASSWORD
+  if(!initialAdminPassword){
+    if(PRODUCTION)throw new Error('Анхны админ үүсгэхийн тулд ADMIN_PASSWORD тохируулна уу.')
+    initialAdminPassword=`${randomBytes(12).toString('base64url')}-aA1`
+    console.log(`Local админ үүслээ. Нэвтрэх нэр: Galsan, нууц үг: ${initialAdminPassword} (дахин харуулахгүй)`)
+  }
+  const policyError=passwordError(initialAdminPassword)
+  if(policyError)throw new Error(`ADMIN_PASSWORD: ${policyError}`)
+  const adminPassword = bcrypt.hashSync(initialAdminPassword, 12)
+  await db.run("INSERT INTO users (name, username, email, password_hash, role) VALUES ('Galsan', 'Galsan', 'admin@securelab.mn', ?, 'admin')", [adminPassword])
+}
+
 const loginAttempts=new Map(),ipLoginAttempts=new Map(),LOGIN_LIMIT=5,IP_LOGIN_LIMIT=30, LOCK_MS=15*60*1000
 const loginKey=(req,identifier)=>`${req.ip}|${identifier.toLowerCase().slice(0,160)}`
 const dummyPasswordHash=bcrypt.hashSync('Dummy-Password-Only-9!',12)
@@ -288,6 +299,11 @@ function adminOnly(req, res, next) {
   next()
 }
 
+app.get('/api/health', async (req, res) => {
+  await db.get('SELECT 1 ok')
+  res.json({ok:true})
+})
+
 app.post('/api/auth/register', (req, res) => {
   res.status(403).json({ message: 'Нийтийн бүртгэл хаалттай. Хэрэглэгчийг админ үүсгэнэ.' })
 })
@@ -314,6 +330,8 @@ app.post('/api/auth/login', async (req, res) => {
   }
   loginAttempts.delete(key);ipLoginAttempts.delete(ipKey)
   if(bcrypt.getRounds(user.password_hash)<12){user.password_hash=await bcrypt.hash(password,12);await db.run('UPDATE users SET password_hash=? WHERE id=?',[user.password_hash,user.id])}
+  // Passwords that predate the policy still work once, but must be replaced.
+  if(!user.must_change_password&&passwordError(password)){user.must_change_password=1;await db.run('UPDATE users SET must_change_password=1 WHERE id=?',[user.id])}
   const safe = { id:user.id,name:user.name,email:user.email,username:user.username,role:user.role,session_version:user.session_version,
     surname:user.surname||'',department:user.department||'',position:user.position||'',phone:user.phone||'',must_change_password:!!user.must_change_password }
   await db.run('INSERT INTO login_events (user_id) VALUES (?)', [user.id])
@@ -529,4 +547,11 @@ if (process.env.NODE_ENV === 'production') {
   })
 }
 
-app.listen(PORT, () => console.log(`SecureLab API: http://localhost:${PORT}`))
+const server = app.listen(PORT, () => console.log(`SecureLab API: http://localhost:${PORT}`))
+
+// Node runs as PID 1 in the container, where SIGTERM is ignored unless handled.
+for (const signal of ['SIGTERM','SIGINT']) process.once(signal, () => {
+  setTimeout(() => process.exit(0), 8000).unref()
+  server.close(async () => { await db.close(); process.exit(0) })
+  server.closeIdleConnections()
+})
