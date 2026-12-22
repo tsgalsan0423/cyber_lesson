@@ -1,4 +1,9 @@
+import {presentationChanges} from '../shared/presentation-edits.js'
+import {installRevisedPresentations} from './install-revised-presentations.js'
+import {revisedPresentationCatalog} from '../shared/revised-presentation-catalog.js'
 import bcrypt from 'bcryptjs'
+import {retireLegacyLessons} from './retire-legacy-lessons.js'
+import {ensureCyberIntroCourse} from '../server/cyber-intro-course.js'
 import {canResetPassword,filterProgressUsers} from '../server/org-scope.js'
 import {mergeNewsWithCurated} from '../server/curated-international-news.js'
 import {combinedSecurityCourseTitle,consolidatedSecurityCourses,securityFoundationCourses} from '../server/security-foundations-course.js'
@@ -7,6 +12,7 @@ import {sortLessons} from '../server/lesson-order.js'
 import {createRecoveryHandler} from '../server/recovery-handler.js'
 import {STATIC_ASSETS} from './.generated-assets.js'
 
+const revisedPresentationPaths=new Set(revisedPresentationCatalog.map(c=>c.url))
 const jsonHeaders={'content-type':'application/json; charset=utf-8','cache-control':'no-store'}
 const securityHeaders={
   'x-content-type-options':'nosniff','x-frame-options':'DENY','referrer-policy':'no-referrer',
@@ -29,6 +35,11 @@ function staticAsset(request){
   if(!encoded)return json({message:'Файл олдсонгүй.'},404)
   let bytes=decodedAssets.get(key);if(!bytes){bytes=fromBase64(encoded);decodedAssets.set(key,bytes)}
   const headers={'content-type':assetMime(key),'cache-control':key==='/index.html'?'no-cache':'public, max-age=31536000, immutable','accept-ranges':'bytes',...securityHeaders}
+  if(key==='/presentations/cyber-intro-v3.html'||revisedPresentationPaths.has(key)){
+    headers['cache-control']='no-cache'
+    headers['x-frame-options']='SAMEORIGIN'
+    headers['content-security-policy']="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src data:; img-src data:; connect-src 'none'; frame-ancestors 'self'; base-uri 'none'; form-action 'none'"
+  }
   const range=request.headers.get('range')?.match(/^bytes=(\d*)-(\d*)$/)
   if(range){const start=range[1]?Number(range[1]):0,end=range[2]?Math.min(Number(range[2]),bytes.length-1):bytes.length-1;if(start> end||start>=bytes.length)return response(null,416,{'content-range':`bytes */${bytes.length}`});headers['content-range']=`bytes ${start}-${end}/${bytes.length}`;headers['content-length']=String(end-start+1);return response(bytes.slice(start,end+1),206,headers)}
   headers['content-length']=String(bytes.length);return response(request.method==='HEAD'?null:bytes,200,headers)
@@ -91,7 +102,9 @@ CREATE INDEX IF NOT EXISTS idx_notifications_created_at ON notifications(created
 const schemaVersion='2026-11-07-performance-v1'
 let schemaPromise
 const ensureSchema=env=>schemaPromise||(schemaPromise=(async()=>{
-  try{const current=await env.DB.prepare("SELECT value FROM system_meta WHERE key='schema_version'").first();if(current?.value===schemaVersion)return}catch{}
+  let current
+  try{current=await env.DB.prepare("SELECT value FROM system_meta WHERE key='schema_version'").first()}catch{}
+  if(current?.value===schemaVersion){await ensureCyberIntroCourse({run:(sql,args)=>env.DB.prepare(sql).bind(...args).run()});await retireLegacyLessons(env.DB);await installRevisedPresentations(env.DB);return}
   await env.DB.exec(schema)
   const columns=(await env.DB.prepare('PRAGMA table_info(news)').all()).results||[]
   if(!columns.some(column=>column.name==='news_type'))await env.DB.exec("ALTER TABLE news ADD COLUMN news_type TEXT NOT NULL DEFAULT 'organization'")
@@ -133,6 +146,9 @@ const ensureSchema=env=>schemaPromise||(schemaPromise=(async()=>{
     await env.DB.prepare('DELETE FROM lessons WHERE id=?').bind(duplicate.id).run()
   }
   if(addedCount)await env.DB.prepare("INSERT INTO notifications(type,title,message,target_url) VALUES('lesson_new','Шинэ хичээлүүд нэмэгдлээ',?,'#lessons')").bind(`CIA болон кибер халдлагын ${securityFoundationCourses.length} тусдаа хичээл`).run()
+  await ensureCyberIntroCourse({run:(sql,args)=>env.DB.prepare(sql).bind(...args).run()})
+  await retireLegacyLessons(env.DB)
+  await installRevisedPresentations(env.DB)
   await env.DB.prepare("INSERT INTO system_meta(key,value) VALUES('schema_version',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value").bind(schemaVersion).run()
 })())
 const all=async(env,sql,values=[])=>(await env.DB.prepare(sql).bind(...values).all()).results||[]
@@ -363,6 +379,15 @@ async function handleApi(request,env,ctx){
   match=idMatch(/^\/api\/admin\/users\/(\d+)$/)
   if(method==='DELETE'&&match){if(Number(match[1])===Number(user.id))return json({message:'Өөрийн бүртгэлийг устгах боломжгүй.'},400);await env.DB.batch(['DELETE FROM login_events WHERE user_id=?','DELETE FROM lesson_views WHERE user_id=?','DELETE FROM exam_attempts WHERE user_id=?','DELETE FROM progress WHERE user_id=?','DELETE FROM notification_reads WHERE user_id=?','DELETE FROM users WHERE id=?'].map(sql=>env.DB.prepare(sql).bind(match[1])));await audit(env,user,'DELETE',path);return json({ok:true})}
   if(method==='POST'&&path==='/api/admin/users'){const body=await bodyJson(request),email=clean(body.email).toLowerCase(),error=passwordError(body.password);if(!clean(body.name)||!email||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||error)return json({message:error||'Нэр болон зөв цахим шуудангийн хаяг оруулна уу.'},400);if(await get(env,'SELECT id FROM users WHERE lower(username)=lower(?) OR lower(email)=lower(?)',[email,email]))return json({message:'Нэвтрэх нэр эсвэл цахим шуудангийн хаяг бүртгэлтэй байна.'},409);const result=await run(env,'INSERT INTO users(name,surname,department,position,phone,username,email,password_hash,role,must_change_password) VALUES(?,?,?,?,?,?,?,?,?,1)',[clean(body.name),clean(body.surname),clean(body.department),clean(body.position),clean(body.phone),email,email,await bcrypt.hash(body.password,12),body.role==='admin'?'admin':'student']);await audit(env,user,'POST',`${path}/${result.lastInsertRowid}`);return json({id:result.lastInsertRowid})}
+  const presentationMatch=idMatch(/^\/api\/admin\/lessons\/(\d+)\/presentation$/)
+  if(method==='PATCH'&&presentationMatch){try{
+    const row=await get(env,'SELECT title,description,content_json,quiz_json FROM lessons WHERE id=?',[presentationMatch[1]])
+    if(!row)return json({message:'Хичээл олдсонгүй.'},404)
+    if(Number(presentationMatch[1])!==20&&!revisedPresentationCatalog.some(c=>c.id===Number(presentationMatch[1])))return json({message:'HTML слайд олдсонгүй.'},400)
+    const data=presentationChanges(row,await bodyJson(request))
+    await run(env,'UPDATE lessons SET title=?,description=?,content_json=?,quiz_json=? WHERE id=?',[data.title,data.description,data.content_json,data.quiz_json,presentationMatch[1]])
+    await audit(env,user,'PATCH',path);return json({ok:true})
+  }catch(error){return json({message:error.message},400)}}
   if(method==='POST'&&path==='/api/admin/lessons'){try{const lesson=normalizeLessonInput(await bodyJson(request)),result=await run(env,"INSERT INTO lessons(title,description,duration,level,category,video_url,accent,content_json,cases_json,quiz_json,image_url,objectives_json,summary_json) VALUES(?,?,?,?,?,'',?,?,?,?,?,?,?)",[lesson.title,lesson.description,lesson.duration,lesson.level,lesson.category,lesson.accent,JSON.stringify(lesson.content),JSON.stringify(lesson.cases),JSON.stringify(lesson.quiz),lesson.image_url,JSON.stringify(lesson.objectives),JSON.stringify(lesson.summary)]);await notification(env,'lesson_new','Шинэ хичээл нэмэгдлээ',lesson.title,'#lessons');await audit(env,user,'POST',`${path}/${result.lastInsertRowid}`);return json({id:result.lastInsertRowid})}catch(error){return json({message:error.message},400)}}
   match=idMatch(/^\/api\/admin\/lessons\/(\d+)$/)
   if(method==='PUT'&&match){try{const lesson=normalizeLessonInput(await bodyJson(request)),result=await run(env,'UPDATE lessons SET title=?,description=?,duration=?,level=?,category=?,accent=?,image_url=?,content_json=?,cases_json=?,quiz_json=?,objectives_json=?,summary_json=? WHERE id=?',[lesson.title,lesson.description,lesson.duration,lesson.level,lesson.category,lesson.accent,lesson.image_url,JSON.stringify(lesson.content),JSON.stringify(lesson.cases),JSON.stringify(lesson.quiz),JSON.stringify(lesson.objectives),JSON.stringify(lesson.summary),match[1]]);if(!result.changes)return json({message:'Хичээл олдсонгүй.'},404);await notification(env,'lesson_updated','Хичээл шинэчлэгдлээ',lesson.title,'#lessons');await audit(env,user,'PUT',path);return json({ok:true})}catch(error){return json({message:error.message},400)}}

@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="mn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>10. Ажлын болон хувийн мэдээллээ зөв хуваалцах — сургалт</title>
+<link rel="stylesheet" href="/presentations/revised-20261201/assets/fdd672e67e867870e92c.css"></head>
+<body data-lesson-id="5">
+<div id="stage">
+ <div id="bgfx"></div>
+ <canvas id="gl"></canvas>
+ <div id="shade"></div>
+<section class="slide cov" data-type="cover" data-lvl="АНХАН ШАТ" data-wide="1">
+ <div class="col" style="top:176px;width:920px">
+  <div class="kick rv" style="--i:0">Хичээл 10 · Мэдээллээ хамгаалах</div>
+  <h1 class="h1x rv" style="--i:1;--h1:68px">Ажлын болон хувийн мэдээллээ <span class="g">зөв хуваалцах</span></h1>
+  <p class="lead rv" style="--i:2;max-width:800px">Файл, зураг, хувийн мэдээллийг хэнд, ямар аргаар өгөхөө зөв сонгоё.</p>
+  <div class="chips rv" style="--i:3"><span class="chip"><i data-ic="school"></i>Анхан</span><span class="chip"><i data-ic="clock"></i>25–30 мин</span><span class="chip"><i data-ic="layers"></i>6 сэдэв · 5 дадлага · 4 асуулт</span></div>
+  <div class="start rv" style="--i:4"><span class="key">→</span><span class="key">Space</span> дараах <span style="width:18px"></span><span class="key">←</span> өмнөх <span style="width:18px"></span><span class="key">F</span> бүтэн дэлгэц</div>
+ </div>
+</section>
+
+<section class="slide" data-type="goals" data-lvl="ЗОРИЛГО">
+ <div class="col">
+  <div class="kick rv" style="--i:0">Зорилго</div>
+  <h2 class="rv" style="--i:1">Энэ хичээлийн <span class="g">дараа та</span></h2>
+  <div class="goals rv" style="--i:2"><div class="gl" data-i data-k="g0"><span class="n">01</span><p>Бусдад өгч болохгүй мэдээллийг ялгах.</p></div><div class="gl" data-i data-k="g1"><span class="n">02</span><p>Файлыг зөв хүнд, тохирсон эрхээр хуваалцах.</p></div><div class="gl" data-i data-k="g2"><span class="n">03</span><p>Зураг болон цахим хэрэгслээр мэдээлэл алдахаас сэргийлэх.</p></div></div>
+  <div class="tip2 rv mt2" style="--i:3"><i data-ic="hand"></i>Карт эсвэл 3D дугаар дээр дарж тодруулаарай</div>
+ </div>
+</section>
+
+<section class="slide" data-type="theory" data-lvl="ОНОЛ">
+ <div class="col">
+  <div class="kick rv" style="--i:0">Онол · 01 / 06</div>
+  <h2 class="h2x rv" style="--i:1;--h2:54px">Ямар мэдээллийг хамгаалах вэ?</h2>
+  <div class="pts rv" style="--i:2"><div class="pt" data-i data-k="p0"><span class="pn">01</span><p>Иргэний бүртгэлийн дугаар, утас, гэрийн хаяг, цалин зэрэг нь хувийн мэдээлэлд хамаарна.</p></div><div class="pt" data-i data-k="p1"><span class="pn">02</span><p>Гэрээ, төлөвлөгөө, харилцагчийн мэдээлэл зэрэг ажлын баримтад ч хамгаалах мэдээлэл бий.</p></div><div class="pt" data-i data-k="p2"><span class="pn">03</span><p>Эргэлзсэн үедээ нийтэд тараахгүй. Тухайн мэдээллийг хариуцсан хүнээс хэнд өгөхийг лавлана.</p></div></div>
+  <div class="tip2 rv mt2" style="--i:3"><i data-ic="hand"></i>Карт эсвэл 3D дугаар дээр дарж тодруулаарай</div>
+ </div>
+ 
+</section>
+
+<section class="slide" data-type="theory" data-lvl="ОНОЛ">
+ <div class="col">
+  <div class="kick rv" style="--i:0">Онол · 02 / 06</div>
+  <h2 class="h2x rv" style="--i:1;--h2:60px">Файл илгээхээс өмнө шалгах</h2>
+  <div class="pts rv" style="--i:2"><div class="pt" data-i data-k="p0"><span class="pn">01</span><p>Хүлээн авагчийн нэрээс гадна цахим шууданийн хаягийг шалгана. Ижил нэртэй өөр хүн байж болно.</p></div><div class="pt" data-i data-k="p1"><span class="pn">02</span><p>Зөв файл хавсаргасан эсэх, хэрэггүй хувийн мэдээлэл дотор нь байгаа эсэхийг нягтална.</p></div><div class="pt" data-i data-k="p2"><span class="pn">03</span><p>Мэдээллийг зөвхөн шаардлагатай хэмжээгээр өгнө. Бүх жагсаалтыг явуулахын оронд хэрэгтэй хэсгийг бэлтгэнэ.</p></div></div>
+  <div class="tip2 rv mt2" style="--i:3"><i data-ic="hand"></i>Карт эсвэл 3D дугаар дээр дарж тодруулаарай</div>
+ </div>
+ 
+</section>
+
+<section class="slide" data-type="theory" data-lvl="ОНОЛ">
+ <div class="col">
+  <div class="kick rv" style="--i:0">Онол · 03 / 06</div>
+  <h2 class="h2x rv" style="--i:1;--h2:60px">Холбоосоор файл хуваалцах</h2>
+  <div class="pts rv" style="--i:2"><div class="pt" data-i data-k="p0"><span class="pn">01</span><p>Нууц баримтад “Холбоостой хүн бүр” гэсэн тохиргоо сонгохгүй.</p></div><div class="pt" data-i data-k="p1"><span class="pn">02</span><p>Үзэх хүмүүсийг нэрээр нь сонгож, засварлах шаардлагагүй бол зөвхөн үзэх эрх өгнө.</p></div><div class="pt" data-i data-k="p2"><span class="pn">03</span><p>Ажил дууссаны дараа хэрэггүй болсон эрхийг цуцална. Боломжтой бол эрх дуусах хугацаа тохируулна.</p></div></div>
+  <div class="tip2 rv mt2" style="--i:3"><i data-ic="hand"></i>Карт эсвэл 3D дугаар дээр дарж тодруулаарай</div>
+ </div>
+ 
+</section>
+
+<section class="slide" data-type="theory" data-lvl="ОНОЛ">
+ <div class="col">
+  <div class="kick rv" style="--i:0">Онол · 04 / 06</div>
+  <h2 class="h2x rv" style="--i:1;--h2:54px">Зураг авахдаа арын орчныг шалгах</h2>
+  <div class="pts rv" style="--i:2"><div class="pt" data-i data-k="p0"><span class="pn">01</span><p>Ажлын зураг дээр компьютерийн дэлгэц, самбар, баримт харагдаж болохыг анхаарна.</p></div><div class="pt" data-i data-k="p1"><span class="pn">02</span><p>Үнэмлэх, нууц үгтэй тэмдэглэл, харилцагчийн мэдээлэл харагдсан зургийг шууд нийтлэхгүй.</p></div><div class="pt" data-i data-k="p2"><span class="pn">03</span><p>Зураг авах, нийтлэх байгууллагын журмыг дагана. Эргэлзвэл хариуцсан хүнээс асууна.</p></div></div>
+  <div class="tip2 rv mt2" style="--i:3"><i data-ic="hand"></i>Карт эсвэл 3D дугаар дээр дарж тодруулаарай</div>
+ </div>
+ 
+</section>
+
+<section class="slide" data-type="theory" data-lvl="ОНОЛ">
+ <div class="col">
+  <div class="kick rv" style="--i:0">Онол · 05 / 06</div>
+  <h2 class="h2x rv" style="--i:1;--h2:54px">AI болон хувийн чат ашиглахдаа</h2>
+  <div class="pts rv" style="--i:2"><div class="pt" data-i data-k="p0"><span class="pn">01</span><p>AI гэдэг нь асуултад хариулах, текст боловсруулах зэрэг ажил хийдэг хиймэл оюуны хэрэгсэл юм.</p></div><div class="pt" data-i data-k="p1"><span class="pn">02</span><p>Ажлын нууц баримтыг оруулахын өмнө байгууллага зөвшөөрсөн эсэхийг шалгана. Зөвхөн хүний нэр солих нь бүх нууц мэдээллийг арилгадаггүй.</p></div><div class="pt" data-i data-k="p2"><span class="pn">03</span><p>Ажлын файлыг хувийн чат, хувийн хадгалах сан руу зөвшөөрөлгүй хуулахгүй.</p></div></div>
+  <div class="tip2 rv mt2" style="--i:3"><i data-ic="hand"></i>Карт эсвэл 3D дугаар дээр дарж тодруулаарай</div>
+ </div>
+ 
+</section>
+
+<section class="slide" data-type="theory" data-lvl="ОНОЛ">
+ <div class="col">
+  <div class="kick rv" style="--i:0">Онол · 06 / 06</div>
+  <h2 class="h2x rv" style="--i:1;--h2:54px">Аппад ямар мэдээлэл ашиглуулах вэ?</h2>
+  <div class="pts rv" style="--i:2"><div class="pt" data-i data-k="p0"><span class="pn">01</span><p>Апп суулгахад зураг, байршил, камер, утасны жагсаалт ашиглах зөвшөөрөл асууж болно.</p></div><div class="pt" data-i data-k="p1"><span class="pn">02</span><p>Үндсэн ажилд нь хэрэггүй зөвшөөрлийг өгөхгүй. Шаардлагагүй болсон эрхийг тохиргооноос цуцална.</p></div><div class="pt" data-i data-k="p2"><span class="pn">03</span><p>Мэдээллээ буруу хүнд илгээсэн бол нуухгүй мэдээлж, хандах эрхийг нь яаралтай хязгаарлана.</p></div></div>
+  <div class="tip2 rv mt2" style="--i:3"><i data-ic="hand"></i>Карт эсвэл 3D дугаар дээр дарж тодруулаарай</div>
+ </div>
+ 
+</section>
+
+<section class="slide" data-type="case" data-lvl="ДАДЛАГА" data-mid="1" data-steps="2">
+ <div class="col">
+  <div class="kick rv" style="--i:0">Бодит жишээ ба дадлага · 1 / 5</div>
+  <h2 class="h2x rv" style="--i:1;--h2:54px">Файл илгээхээс өмнө шалгах</h2>
+  <div class="case rv" style="--i:2"><div class="bar2"><i></i><i></i><i></i><span>ТОХИОЛДОЛ 01</span><em>● Анхаар</em></div><div class="bd"><p>Нэг ажилтны мэдээлэл асуусан хүнд бүх ажилтны цалингийн хүснэгтийг явуулах гэж байна.</p><p class=q>Та энэ үед юу хийх вэ?</p></div></div>
+  <div class="note c tsk rv" style="--i:3"><i data-ic="target"></i><div><b class="lb">ДААЛГАВАР</b>Эхлээд өөрийн хийх алхмыг бодоод, дараа нь тайлбартай харьцуулаарай.</div></div>
+  <div class="rvl rv" style="--i:4"><button class="rbtn2"><i data-ic="eye"></i><span>Тайлбарыг харах</span></button><span class="hint">эсвэл → дар</span></div>
+  <div class="ans"><div><div class="note"><i data-ic="shieldok"></i><div><b class="lb">ТАЙЛБАР · ЗӨВ ҮЙЛДЭЛ</b>Зөвхөн өгөх зөвшөөрөлтэй, шаардлагатай мэдээллийг салгаж бэлтгэнэ үү.</div></div></div></div>
+ </div>
+</section>
+
+<section class="slide" data-type="case" data-lvl="ДАДЛАГА" data-mid="1" data-steps="2">
+ <div class="col">
+  <div class="kick rv" style="--i:0">Бодит жишээ ба дадлага · 2 / 5</div>
+  <h2 class="h2x rv" style="--i:1;--h2:54px">Холбоосоор файл хуваалцах</h2>
+  <div class="case rv" style="--i:2"><div class="bar2"><i></i><i></i><i></i><span>ТОХИОЛДОЛ 02</span><em>● Анхаар</em></div><div class="bd"><p>Гэрээний холбоосыг явуулахад байгууллагаас гадуурх хүн ч нээж болохоор тохируулжээ.</p><p class=q>Та энэ үед юу хийх вэ?</p></div></div>
+  <div class="note c tsk rv" style="--i:3"><i data-ic="target"></i><div><b class="lb">ДААЛГАВАР</b>Эхлээд өөрийн хийх алхмыг бодоод, дараа нь тайлбартай харьцуулаарай.</div></div>
+  <div class="rvl rv" style="--i:4"><button class="rbtn2"><i data-ic="eye"></i><span>Тайлбарыг харах</span></button><span class="hint">эсвэл → дар</span></div>
+  <div class="ans"><div><div class="note"><i data-ic="shieldok"></i><div><b class="lb">ТАЙЛБАР · ЗӨВ ҮЙЛДЭЛ</b>Хандах эрхийг зөвхөн гэрээтэй ажиллах хүмүүст хязгаарлана уу.</div></div></div></div>
+ </div>
+</section>
+
+<section class="slide" data-type="case" data-lvl="ДАДЛАГА" data-mid="1" data-steps="2">
+ <div class="col">
+  <div class="kick rv" style="--i:0">Бодит жишээ ба дадлага · 3 / 5</div>
+  <h2 class="h2x rv" style="--i:1;--h2:54px">Зураг авахдаа арын орчныг шалгах</h2>
+  <div class="case rv" style="--i:2"><div class="bar2"><i></i><i></i><i></i><span>ТОХИОЛДОЛ 03</span><em>● Анхаар</em></div><div class="bd"><p>Багийн зураг дээрх арын самбарт харилцагчийн нэр, төлбөрийн мэдээлэл тод харагджээ.</p><p class=q>Та энэ үед юу хийх вэ?</p></div></div>
+  <div class="note c tsk rv" style="--i:3"><i data-ic="target"></i><div><b class="lb">ДААЛГАВАР</b>Эхлээд өөрийн хийх алхмыг бодоод, дараа нь тайлбартай харьцуулаарай.</div></div>
+  <div class="rvl rv" style="--i:4"><button class="rbtn2"><i data-ic="eye"></i><span>Тайлбарыг харах</span></button><span class="hint">эсвэл → дар</span></div>
+  <div class="ans"><div><div class="note"><i data-ic="shieldok"></i><div><b class="lb">ТАЙЛБАР · ЗӨВ ҮЙЛДЭЛ</b>Нийтлэхээс өмнө тэр мэдээллийг арилгах эсвэл өөр зураг сонгоно уу.</div></div></div></div>
+ </div>
+</section>
+
+<section class="slide" data-type="case" data-lvl="ДАДЛАГА" data-mid="1" data-steps="2">
+ <div class="col">
+  <div class="kick rv" style="--i:0">Бодит жишээ ба дадлага · 4 / 5</div>
+  <h2 class="h2x rv" style="--i:1;--h2:54px">AI болон хувийн чат ашиглахдаа</h2>
+  <div class="case rv" style="--i:2"><div class="bar2"><i></i><i></i><i></i><span>ТОХИОЛДОЛ 04</span><em>● Анхаар</em></div><div class="bd"><p>Гэрээг хурдан хураангуйлуулахын тулд нийтэд нээлттэй AI хэрэгсэлд бүтнээр нь оруулах гэж байна.</p><p class=q>Та энэ үед юу хийх вэ?</p></div></div>
+  <div class="note c tsk rv" style="--i:3"><i data-ic="target"></i><div><b class="lb">ДААЛГАВАР</b>Эхлээд өөрийн хийх алхмыг бодоод, дараа нь тайлбартай харьцуулаарай.</div></div>
+  <div class="rvl rv" style="--i:4"><button class="rbtn2"><i data-ic="eye"></i><span>Тайлбарыг харах</span></button><span class="hint">эсвэл → дар</span></div>
+  <div class="ans"><div><div class="note"><i data-ic="shieldok"></i><div><b class="lb">ТАЙЛБАР · ЗӨВ ҮЙЛДЭЛ</b>Тухайн хэрэгсэл болон баримтыг ашиглах зөвшөөрөл байгаа эсэхийг эхлээд шалгана уу.</div></div></div></div>
+ </div>
+</section>
+
+<section class="slide" data-type="case" data-lvl="ДАДЛАГА" data-mid="1" data-steps="2">
+ <div class="col">
+  <div class="kick rv" style="--i:0">Бодит жишээ ба дадлага · 5 / 5</div>
+  <h2 class="h2x rv" style="--i:1;--h2:54px">Аппад ямар мэдээлэл ашиглуулах вэ?</h2>
+  <div class="case rv" style="--i:2"><div class="bar2"><i></i><i></i><i></i><span>ТОХИОЛДОЛ 05</span><em>● Анхаар</em></div><div class="bd"><p>Гар чийдэнгийн хэрэглүүр таны утасны бүх харилцагчийг унших зөвшөөрөл хүсэж байна.</p><p class=q>Та энэ үед юу хийх вэ?</p></div></div>
+  <div class="note c tsk rv" style="--i:3"><i data-ic="target"></i><div><b class="lb">ДААЛГАВАР</b>Эхлээд өөрийн хийх алхмыг бодоод, дараа нь тайлбартай харьцуулаарай.</div></div>
+  <div class="rvl rv" style="--i:4"><button class="rbtn2"><i data-ic="eye"></i><span>Тайлбарыг харах</span></button><span class="hint">эсвэл → дар</span></div>
+  <div class="ans"><div><div class="note"><i data-ic="shieldok"></i><div><b class="lb">ТАЙЛБАР · ЗӨВ ҮЙЛДЭЛ</b>Тэр зөвшөөрлийг өгөхгүй, шаардлагагүй хэрэглүүрийг ашиглахгүй байхаар шийднэ үү.</div></div></div></div>
+ </div>
+</section>
+
+<section class="slide sumx" data-type="summary" data-lvl="ГОЛ САНАА">
+ <div class="col">
+  <div class="kick rv" style="--i:0">Гол санаа</div>
+  <h2 class="rv" style="--i:1">Санаж <span class="gm">явах зүйлс</span></h2>
+  <div class="chk rv" style="--i:2"><div class="ck" data-i><div class="bx"><i data-ic="check"></i></div><b>Мэдээллийг зөвхөн ажилд нь хэрэгтэй хүнд өгнө.</b></div><div class="ck" data-i><div class="bx"><i data-ic="check"></i></div><b>Илгээхээс өмнө хүлээн авагч, файл, үзэх эрхийг шалгана.</b></div><div class="ck" data-i><div class="bx"><i data-ic="check"></i></div><b>Ажлын нууц баримтыг зөвшөөрөөгүй чат, AI хэрэгсэлд оруулахгүй.</b></div><div class="ck" data-i><div class="bx"><i data-ic="check"></i></div><b>Зурагт дэлгэц, самбар, үнэмлэхний мэдээлэл харагдаж байгаа эсэхийг шалгана.</b></div></div>
+  <div class="ckc rv" style="--i:3"><b class="ckn">0</b>/ 4 тэмдэглэсэн · мөр бүр дээр дарж ойлгосноо тэмдэглээрэй</div>
+ </div>
+</section>
+
+<section class="slide" data-type="quiz" data-lvl="ШАЛГАЛТ" data-mid="1" data-steps="4">
+ <div class="col" style="top:116px">
+  <div class="kick rv" style="--i:0">Шалгалтын асуултууд</div>
+  <h2 class="rv" style="--i:1">Өөрийгөө <span class="g">шалгаарай</span></h2>
+  <div class="qhd rv" style="--i:2"><button class="qd" data-step="0">01</button><button class="qd" data-step="1">02</button><button class="qd" data-step="2">03</button><button class="qd" data-step="3">04</button><span class="qsc">ОНОО<b>0</b>/ 4</span></div>
+  <div class="qbox rv" style="--i:3"><div class="qq"><h3><small>АСУУЛТ 1 / 4</small>Нууц файлыг хэнд нээж өгөх вэ?</h3><div class="opts"><button class="op" data-ok="0"><span class="L">A</span><span>Холбоостой хүн бүрд</span></button><button class="op" data-ok="1"><span class="L">B</span><span>Тухайн ажилд оролцох, зөвшөөрөлтэй хүмүүст</span></button><button class="op" data-ok="0"><span class="L">C</span><span>Нийтийн сүлжээнд байгаа бүх хүнд</span></button></div><div class="qx"><div><div class="note"><i data-ic="spark"></i><div><b class="lb">ТАЙЛБАР</b>Хэрэгтэй хүнд нь л хандах эрх өгч, үзэх болон засварлах эрхийг ялгана.</div></div></div></div></div><div class="qq"><h3><small>АСУУЛТ 2 / 4</small>Ажлын нууц баримтыг AI хэрэгсэлд оруулахын өмнө юу хийх вэ?</h3><div class="opts"><button class="op" data-ok="0"><span class="L">A</span><span>Шууд хуулж оруулна</span></button><button class="op" data-ok="0"><span class="L">B</span><span>Зөвхөн файлын нэрийг солино</span></button><button class="op" data-ok="1"><span class="L">C</span><span>Байгууллага зөвшөөрсөн эсэх, ямар мэдээлэл байгааг шалгана</span></button></div><div class="qx"><div><div class="note"><i data-ic="spark"></i><div><b class="lb">ТАЙЛБАР</b>Файлын нэрийг солих нь доторх нууц мэдээллийг хамгаалахгүй.</div></div></div></div></div><div class="qq"><h3><small>АСУУЛТ 3 / 4</small>Ажлын зураг нийтлэхийн өмнө арын орчныг яагаад шалгах вэ?</h3><div class="opts"><button class="op" data-ok="1"><span class="L">A</span><span>Нууц мэдээлэл санамсаргүй харагдаж болно</span></button><button class="op" data-ok="0"><span class="L">B</span><span>Зургийн хэмжээг томруулахын тулд</span></button><button class="op" data-ok="0"><span class="L">C</span><span>Зөвхөн өнгийг нь сонгохын тулд</span></button></div><div class="qx"><div><div class="note"><i data-ic="spark"></i><div><b class="lb">ТАЙЛБАР</b>Самбар, дэлгэц, үнэмлэх дээрх мэдээлэл зурагт уншигдаж болохыг шалгана.</div></div></div></div></div><div class="qq"><h3><small>АСУУЛТ 4 / 4</small>Аппад хэрэггүй зөвшөөрөл өгсөн бол яах вэ?</h3><div class="opts"><button class="op" data-ok="0"><span class="L">A</span><span>Бүгдийг нь хэвээр үлдээнэ</span></button><button class="op" data-ok="1"><span class="L">B</span><span>Шаардлагагүй зөвшөөрлийг цуцална</span></button><button class="op" data-ok="0"><span class="L">C</span><span>Нууц үгээ хэрэглүүрт өгнө</span></button></div><div class="qx"><div><div class="note"><i data-ic="spark"></i><div><b class="lb">ТАЙЛБАР</b>Аппад зөвхөн ажиллахад нь хэрэгтэй мэдээллийг ашиглуулах нь зөв.</div></div></div></div></div></div>
+  <div class="qfin"><i data-ic="badge"></i><span></span><button class="rbtn qreset">Дахин эхлэх</button></div>
+  <div class="qkeys rv" style="--i:4"><span class="key">A</span><span class="key">B</span><span class="key">C</span> хариулах · <span class="key">→</span> дараагийн асуулт</div>
+ </div>
+</section>
+
+<section class="slide endx" data-type="end" data-lvl="ДҮГНЭЛТ" data-wide="1">
+ <div class="col" style="top:200px">
+  <div class="kick rv" style="--i:0">Хичээл 10 · дууслаа</div>
+  <h1 class="rv" style="--i:1">Баярлалаа<span class="g">!</span></h1>
+  <p class="lead rv" style="--i:2">Та «<b>Ажлын болон хувийн мэдээллээ зөв хуваалцах</b>» хичээлийг үзэж дууслаа. Сурсан дадлаа өдөр бүр хэрэгжүүлээрэй.</p>
+  <div class="res rv" style="--i:3">
+   <div class="card"><div class="k">ШАЛГАЛТ</div><div class="v qv">—</div><div class="s qs">Шалгалтын слайд дээр хариулаарай</div></div>
+   <div class="card"><div class="k">АГУУЛГА</div><div class="v">6<small>сэдэв</small></div><div class="s">5 дадлага · 4 гол санаа</div></div>
+  </div>
+  <div class="acts rv" style="--i:4"><a class="btnx restart" data-i href="#1"><i data-ic="refresh"></i>Эхнээс нь</a><button type="button"  class="btnx" data-i data-return-course><i data-ic="grid"></i>Бүх хичээл</button><button type="button" id="lesson-exam" class="btnx pri" disabled>Шалгалт руу орох</button></div>
+ </div>
+</section>
+
+ <div id="chrome">
+  <div class="brand"><svg class="i" viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6l7-3z"/></svg>КИБЕР АЮУЛГҮЙ БАЙДАЛ <span>· ХИЧЭЭЛ <b>10</b></span></div>
+  <div class="lvl" id="lvl">СУРГАЛТ</div>
+  <div class="bar"><button type="button"  class="nb" title="Бүх хичээл" data-return-course><svg class="i" viewBox="0 0 24 24"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg></button><div class="segs" id="segs"></div><div class="num"><b id="cur">01</b> / <span id="tot">00</span></div>
+   <button class="nb" id="prev" title="Өмнөх (←)"><svg class="i" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+   <button class="nb" id="next" title="Дараах (→, Space)"><svg class="i" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+   <button class="nb" id="fs" title="Бүтэн дэлгэц (F)"><svg class="i" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>
+ </div>
+</div>
+<script src="/presentations/revised-20261201/assets/8a5f7249903b54d30f79.js"></script>
+<script src="/presentations/revised-20261201/assets/3afc21cbb24bad0d58ee.js"></script>
+<script src="/presentations/revised-20261201/assets/d1765608f2847d7f34cc.js"></script>
+<script src="/presentations/revised-20261201/assets/3d65f49747c82846ba21.js"></script>
+<script src="/presentations/revised-20261201/assets/a04c2f806155f0b0a3ef.js"></script>
+<script src="/presentations/revised-20261201/assets/07f863e46813f20db3ea.js"></script>
+<script src="/presentations/revised-20261201/assets/82ccee1ed8b08d61b5da.js"></script><script src="/presentations/direct-text-v1.js"></script><script src="/presentations/content-sync-v2.js"></script></body></html>

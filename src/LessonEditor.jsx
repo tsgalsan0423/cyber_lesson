@@ -1,6 +1,9 @@
-import React, { useMemo, useState } from 'react'
+import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowDown, ArrowUp, Bold, BookOpen, CheckCircle2, FileQuestion, Image, List, ListChecks, Plus, Save, Trash2, X, Zap } from 'lucide-react'
 import {RichText} from './TheoryContent.jsx'
+import {getLessonPresentation} from './lessonPresentation.js'
+import './lesson-editor-preview.css'
+import SlideTextEditor from './SlideTextEditor.jsx'
 
 const imageOptions = Array.from({length:19}, (_, index) => `/images/topic-${index + 1}.svg`)
 const iconOptions = ['shield','book','search','lock','key','wifi','eye','bug','save','alert','user','settings','share','phone','spark']
@@ -135,7 +138,18 @@ function MoveButtons({items, index, setItems}) {
   </div>
 }
 
-function EditorPreview({tab,form}) {
+function EditorPreview({tab,form,lessonId,onOpen}) {
+  const frame=useRef(null)
+  const draft=useMemo(()=>({...normalize(form),id:lessonId}),[form,lessonId])
+  const presentation=getLessonPresentation(draft)
+  const sync=()=>frame.current?.contentWindow?.postMessage({type:'lesson-content-update',lesson:draft,tab},location.origin)
+  useEffect(()=>{if(presentation)sync()},[draft,tab,presentation?.url])
+  if(presentation)return <div className="editor-slide-preview">
+    <div className="editor-preview-label"><span>СЛАЙДЫН БОДИТ ХАРАГДАЦ</span><button type="button" onClick={onOpen}>Томоор үзэх</button></div>
+    <iframe ref={frame} src={`${presentation.url}?view=editor-sync-v1`} onLoad={sync} title={`${form.title} — слайдын урьдчилсан харагдац`} sandbox="allow-scripts allow-same-origin" allow="fullscreen"/>
+    <p>Зүүн талын текстийн засвар слайд дээр шууд харагдана. «Өөрчлөлт хадгалах» дарж хадгална.</p>
+  </div>
+
   const objectives=form.objectivesText.split('\n').map(clean).filter(Boolean)
   return <aside className="editor-live-preview" style={{'--lesson-accent':form.accent}}>
     <div className="editor-preview-label"><span>ХЭРЭГЛЭГЧИЙН ХАРАГДАЦ</span><b>{tab==='meta'?'1. Хичээлийн тухай':tab==='theory'?'2. Онол':tab==='case'?'3. Дадлага ажил':'4. Шалгалт'}</b></div>
@@ -152,9 +166,13 @@ function EditorPreview({tab,form}) {
   </aside>
 }
 
-export default function LessonEditor({lesson, request, onClose, onSaved, onPreview}) {
+export default function LessonEditor(props) {
+  return getLessonPresentation(props.lesson)?<SlideTextEditor {...props}/>:<LegacyLessonEditor {...props}/>
+}
+
+function LegacyLessonEditor({lesson, request, onClose, onSaved, onPreview}) {
   const [form, setForm] = useState(() => toForm(lesson))
-  const [tab, setTab] = useState('meta')
+  const [tab, setTab] = useState('theory')
   const [error, setError] = useState('')
   const [saving, setSaving] = useState(false)
   const editing = Boolean(lesson?.id)
@@ -187,26 +205,20 @@ export default function LessonEditor({lesson, request, onClose, onSaved, onPrevi
       setSaving(false)
     }
   }
-  const preview = () => {
-    const issue = validate(form)
-    if (issue) { setTab(issue.tab); setError(issue.message); return }
-    onPreview({...normalize(form), id: lesson?.id || 0, completed:0})
-  }
+  const preview = () => onPreview({...normalize(form),id:lesson?.id||0,completed:0})
   return <div className="modal-bg lesson-editor-bg">
     <form className="lesson-form lesson-editor" onSubmit={submit}>
       <button type="button" className="modal-close" title="Хаах" aria-label="Хаах" onClick={onClose}><X/></button>
       <span>{editing ? 'ХИЧЭЭЛ ЗАСАХ' : 'ШИНЭ ХИЧЭЭЛ'}</span>
-      <h2>{editing ? 'Хэрэглэгчийн харагдацтай хичээл засварлах' : 'Шинэ хичээл бэлтгэх'}</h2>
+      <h2>{editing ? 'Хичээл засварлах' : 'Шинэ хичээл бэлтгэх'}</h2>
       <div className="editor-tabs" role="tablist">
-        <button type="button" className={tab==='meta'?'active':''} onClick={() => setTab('meta')}><BookOpen size={16}/> 1. Хичээлийн тухай</button>
-        <button type="button" className={tab==='theory'?'active':''} onClick={() => setTab('theory')}><ListChecks size={16}/> 2. Онол <b>{counts.theory}</b></button>
-        <button type="button" className={tab==='case'?'active':''} onClick={() => setTab('case')}><Zap size={16}/> 3. Дадлага ажил <b>{counts.case}</b></button>
-        <button type="button" className={tab==='quiz'?'active':''} onClick={() => setTab('quiz')}><FileQuestion size={16}/> 4. Шалгалт <b>{counts.quiz}</b></button>
+        <button type="button" role="tab" aria-selected={tab!=='quiz'} className={tab!=='quiz'?'active':''} onClick={()=>setTab('theory')}><BookOpen size={16}/> Онол <b>{counts.theory}</b></button>
+        <button type="button" role="tab" aria-selected={tab==='quiz'} className={tab==='quiz'?'active':''} onClick={()=>setTab('quiz')}><FileQuestion size={16}/> Шалгалт <b>{counts.quiz}</b></button>
       </div>
 
       <div className="editor-workspace"><div className="editor-edit-column">
 
-      {tab === 'meta' && <section className="editor-pane">
+      {tab !== 'quiz' && <section className="editor-pane">
         <Field label="Хичээлийн нэр"><input value={form.title} onChange={(e) => setForm({...form, title:e.target.value})}/></Field>
         <Field label="Тайлбар"><RichTextarea value={form.description} onChange={(description) => setForm({...form, description})}/></Field>
         <Field label="Зорилго (мөр бүрт нэг зорилго)"><RichTextarea value={form.objectivesText} onChange={(objectivesText)=>setForm({...form,objectivesText})}/></Field>
@@ -227,7 +239,7 @@ export default function LessonEditor({lesson, request, onClose, onSaved, onPrevi
         </Field>
       </section>}
 
-      {tab === 'theory' && <section className="editor-pane">
+      {tab !== 'quiz' && <section className="editor-pane">
         <ArrayToolbar label="Онол нэмэх" onAdd={() => setArray('content', (items) => [...items, newTheory()])}/>
         {form.content.map((item, index) => <article className="editor-card" key={index}>
           <div className="editor-card-head"><b>Онол {index + 1}</b><MoveButtons items={form.content} index={index} setItems={(updater) => setArray('content', updater)}/><button type="button" className="danger" disabled={form.content.length===1} onClick={() => removeArray('content', index)}><Trash2 size={15}/></button></div>
@@ -239,7 +251,7 @@ export default function LessonEditor({lesson, request, onClose, onSaved, onPrevi
         </article>)}
       </section>}
 
-      {tab === 'case' && <section className="editor-pane">
+      {tab !== 'quiz' && <section className="editor-pane">
         <ArrayToolbar label="Дадлага ажил нэмэх" onAdd={() => setArray('cases', (items) => [...items, newCase()])}/>
         {form.cases.map((item, index) => <article className="editor-card" key={index}>
           <div className="editor-card-head"><b>Дадлага ажил {index + 1}</b><MoveButtons items={form.cases} index={index} setItems={(updater) => setArray('cases', updater)}/><button type="button" className="danger" disabled={form.cases.length===1} onClick={() => removeArray('cases', index)}><Trash2 size={15}/></button></div>
@@ -268,7 +280,7 @@ export default function LessonEditor({lesson, request, onClose, onSaved, onPrevi
         </article>)}
       </section>}
 
-      </div><EditorPreview tab={tab} form={form}/></div>
+      </div><EditorPreview tab={tab} form={form} lessonId={lesson?.id} onOpen={preview}/></div>
 
       {error && <div className="error">{error}</div>}
       <div className="editor-footer">

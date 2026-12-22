@@ -4,8 +4,8 @@ import { randomBytes } from 'node:crypto'
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
-import { curriculum } from './curriculum.js'
-import {plainLessons} from './plain-language.js'
+import {revisedPresentationCourses} from './revised-presentation-courses.js'
+import {revisedPresentationCatalog} from '../shared/revised-presentation-catalog.js'
 import {consolidatedSecurityCourses,securityFoundationCourses} from './security-foundations-course.js'
 import {randomQuiz,originalAnswers} from '../src/quizOrder.js'
 
@@ -45,8 +45,8 @@ try {
   const validAdminToken=token;token=token.slice(0,-1)+(token.endsWith('a')?'b':'a')
   assert.equal((await call('/lessons')).status,401);token=validAdminToken
   let lessons=await (await call('/lessons')).json()
-  assert.equal(lessons.length,16)
-  assert.equal(lessons[0].title,'Мэдээллийн аюулгүй байдал ба CIA гурвал')
+  assert.equal(lessons.length,17)
+  assert.equal(lessons[0].title,'Кибер аюулгүй байдал гэж юу вэ?')
   assert.equal(securityFoundationCourses.length+consolidatedSecurityCourses.length,9)
   assert.equal([...securityFoundationCourses.slice(1),...consolidatedSecurityCourses.map(item=>item.course)].filter(course=>course.content.some(item=>item.process?.length===4)).length,8)
   for(const lesson of lessons){
@@ -57,16 +57,19 @@ try {
     const shuffled=randomQuiz(lesson.quiz),displayed=shuffled.map(()=>0)
     assert.equal(originalAnswers(shuffled,displayed).length,lesson.quiz.length)
   }
+  for(const course of revisedPresentationCatalog)assert.equal(lessons.find(lesson=>lesson.id===course.id)?.title,course.title,'Each slide deck must belong to its lesson')
+  assert.equal(lessons.find(lesson=>lesson.id===20)?.title,'Кибер аюулгүй байдал гэж юу вэ?')
   for(const lesson of lessons.filter(lesson=>lesson.id<=10)){assert.equal(lesson.content.length,6);assert.equal(lesson.quiz.length,4)}
   for(const lesson of lessons.filter(lesson=>[7,8,9,10].includes(lesson.id))){
-    assert.equal(lesson.content.filter(s=>s.example&&s.task).length,5)
+    assert.equal(lesson.cases.length,5)
     assert.ok(lesson.image_url.startsWith('/images/topic-'))
-    const correct=plainLessons.find(l=>l.id===lesson.id).quiz.map(q=>q.answer)
+    const correct=revisedPresentationCourses.find(c=>c.id===lesson.id).quiz.map(q=>q.answer)
     const result=await (await call('/lessons/'+lesson.id+'/progress',{answers:correct})).json()
     assert.equal(result.score,100);assert.equal(result.completed,true);assert.equal(result.review.length,4)
   }
-  const answers=curriculum[1].quiz.map(q=>q.answer)
-  const wrong=curriculum[1].quiz.map(q=>(q.answer+1)%q.options.length)
+  const firstQuiz=revisedPresentationCourses.find(c=>c.id===1).quiz
+  const answers=firstQuiz.map(q=>q.answer)
+  const wrong=firstQuiz.map(q=>(q.answer+1)%q.options.length)
   assert.equal((await call('/lessons/1/progress',{completed:true})).status,400)
   assert.equal((await (await call('/lessons/1/progress',{answers:wrong})).json()).completed,false)
   const below=[...wrong]; below[0]=answers[0]

@@ -20,3 +20,26 @@ test('assets preserve exact content regardless of requested encoding',async()=>{
   assert.equal((await head.arrayBuffer()).byteLength,0)
   assert.equal(Number(head.headers.get('content-length')),compressed.length)
 })
+
+
+test('intro deck and its scripts load with a narrowly scoped same-origin frame policy',async()=>{
+  const page=await fetchAsset('/presentations/cyber-intro-v3.html')
+  assert.equal(page.status,200)
+  assert.match(page.headers.get('content-type'),/text\/html/)
+  assert.equal(page.headers.get('x-frame-options'),'SAMEORIGIN')
+  assert.match(page.headers.get('content-security-policy'),/frame-ancestors 'self'/)
+  assert.match(page.headers.get('content-security-policy'),/font-src data:/)
+  assert.doesNotMatch(page.headers.get('content-security-policy'),/script-src[^;]*unsafe-inline/)
+  const html=await page.text()
+  const scripts=[...html.matchAll(/<script src="([^"]+)"/g)].map(m=>m[1])
+  assert.equal(scripts.length,6)
+  for(const path of scripts){
+    const script=await fetchAsset(path)
+    assert.equal(script.status,200)
+    assert.match(script.headers.get('content-type'),/javascript/)
+    assert.ok((await script.text()).length>100)
+  }
+  const app=await fetchAsset('/')
+  assert.equal(app.headers.get('x-frame-options'),'DENY')
+  assert.match(app.headers.get('content-security-policy'),/frame-ancestors 'none'/)
+})
