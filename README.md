@@ -93,6 +93,7 @@ pg_dump "$DATABASE_URL" > securelab-backup.sql
    - `DATABASE_URL` (PostgreSQL-ийн дотоод холболтын хаяг)
    - `JWT_SECRET` (32+ тэмдэгттэй санамсаргүй утга)
    - `ADMIN_PASSWORD` (зөвхөн анхны админ үүсгэхэд)
+   - Нууц үг сэргээх код илгээх бол: `PASSWORD_RECOVERY_ENABLED=true`, `MAIL_USERNAME`, `MAIL_FROM`, `MAIL_SOAP_URL`, `MAIL_PASSWORD` (дэлгэрэнгүй: `PASSWORD-RECOVERY.md`)
 4. Health check-ийн зам: `/api/health`.
 
 `TRUST_PROXY` нь аппын урд байгаа reverse proxy-ийн тоо. Dockerfile дээр `1` (Coolify-ийн proxy). Урд нь Cloudflare зэрэг нэмэлт proxy байвал `2` болгоно. Proxy байхгүй бол `0`. Буруу тоо өгвөл нэвтрэх оролдлогын хязгаар IP-г буруу тооцно.
