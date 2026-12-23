@@ -6,7 +6,7 @@ export function presentationChanges(row, body) {
   if (entries.length > 2000) throw new Error('Текстийн өөрчлөлт хэт олон байна.')
   const edits = Object.create(null)
   for (const [key, value] of entries) {
-    if (!/^(cover-title|cover-description|s\d+:\d+(?:\.\d+)*:t\d+)$/.test(key) || typeof value !== 'string' || value.length > 7000) throw new Error('Текстийн өөрчлөлт буруу байна.')
+    if (!/^(cover-title|cover-description|[ps]\d+:\d+(?:\.\d+)*:t\d+)$/.test(key) || typeof value !== 'string' || value.length > 7000) throw new Error('Текстийн өөрчлөлт буруу байна.')
     edits[key] = value.replace(/\r\n?/g, '\n')
   }
   if (JSON.stringify(edits).length > 500000) throw new Error('Текстийн өөрчлөлт хэт том байна.')

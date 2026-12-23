@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {presentationChanges} from './presentation-edits.js'
 const row={title:'Хичээл',description:'Тайлбар',content_json:JSON.stringify([{title:'Онол',text:'Үндсэн текст',presentation:'keep',process:['Алхам']},{title:'Онол 2',text:'Хэвээр'}]),quiz_json:JSON.stringify([{question:'Асуулт?',options:['А','Б'],answer:0,explain:'Тайлбар'}])}
 test('text edits survive reload without replacing the original course or quiz',()=>{
- const edits={'cover-title':'Шинэ хичээл','s2:0.1.3:t0':'<img src=x onerror=alert(1)> & Монгол\nмөр'}
+ const edits={'cover-title':'Шинэ хичээл','p3:0.1:t0':'Шинэ слайдын текст','s2:0.1.3:t0':'<img src=x onerror=alert(1)> & Монгол\nмөр'}
  const saved=presentationChanges(row,{edits})
  const next=presentationChanges({...row,...saved},{edits:JSON.parse(saved.content_json)[0].presentationEdits})
  assert.deepEqual(next,saved)
