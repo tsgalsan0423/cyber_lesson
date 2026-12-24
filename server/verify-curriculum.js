@@ -1,16 +1,19 @@
 import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
+import { randomBytes } from 'node:crypto'
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
-import { curriculum } from './curriculum.js'
-import {plainLessons} from './plain-language.js'
+import {revisedPresentationCourses} from './revised-presentation-courses.js'
+import {revisedPresentationCatalog} from '../shared/revised-presentation-catalog.js'
+import {consolidatedSecurityCourses,securityFoundationCourses} from './security-foundations-course.js'
 import {randomQuiz,originalAnswers} from '../src/quizOrder.js'
 
 const directory = mkdtempSync(path.join(tmpdir(), 'securelab-check-'))
 const port = 3197
+const adminPassword = `${randomBytes(12).toString('base64url')}-aA1`
 const server = spawn(process.execPath, ['server/index.js'], {
-  env: {...process.env, PORT: String(port), DATABASE_PATH: path.join(directory,'test.db')},
+  env: {...process.env, PORT: String(port), ADMIN_PASSWORD: adminPassword, DATABASE_PATH: path.join(directory,'test.db')},
   stdio: ['ignore','pipe','pipe']
 })
 let token
@@ -28,7 +31,7 @@ try {
     server.stdout.once('data',()=>{clearTimeout(timer);resolve()})
     server.stderr.on('data',data=>process.stderr.write(data))
   })
-  const login = await call('/auth/login',{identifier:'Galsan',password:'Galsan0423'})
+  const login = await call('/auth/login',{identifier:'Galsan',password:adminPassword})
   assert.equal(login.status,200)
   token=(await login.json()).token
   assert.equal(login.headers.get('x-content-type-options'),'nosniff')
@@ -42,7 +45,10 @@ try {
   const validAdminToken=token;token=token.slice(0,-1)+(token.endsWith('a')?'b':'a')
   assert.equal((await call('/lessons')).status,401);token=validAdminToken
   let lessons=await (await call('/lessons')).json()
-  assert.equal(lessons.length,10)
+  assert.equal(lessons.length,17)
+  assert.equal(lessons[0].title,'Кибер аюулгүй байдал гэж юу вэ?')
+  assert.equal(securityFoundationCourses.length+consolidatedSecurityCourses.length,9)
+  assert.equal([...securityFoundationCourses.slice(1),...consolidatedSecurityCourses.map(item=>item.course)].filter(course=>course.content.some(item=>item.process?.length===4)).length,8)
   for(const lesson of lessons){
     assert.ok(lesson.objectives.length>0)
     assert.ok(lesson.summary.length>=3)
@@ -51,16 +57,19 @@ try {
     const shuffled=randomQuiz(lesson.quiz),displayed=shuffled.map(()=>0)
     assert.equal(originalAnswers(shuffled,displayed).length,lesson.quiz.length)
   }
-  for(const lesson of lessons){assert.equal(lesson.content.length,6);assert.equal(lesson.quiz.length,4)}
-  for(const lesson of lessons.slice(6)){
-    assert.equal(lesson.content.filter(s=>s.example&&s.task).length,5)
+  for(const course of revisedPresentationCatalog)assert.equal(lessons.find(lesson=>lesson.id===course.id)?.title,course.title,'Each slide deck must belong to its lesson')
+  assert.equal(lessons.find(lesson=>lesson.id===20)?.title,'Кибер аюулгүй байдал гэж юу вэ?')
+  for(const lesson of lessons.filter(lesson=>lesson.id<=10)){assert.equal(lesson.content.length,6);assert.equal(lesson.quiz.length,4)}
+  for(const lesson of lessons.filter(lesson=>[7,8,9,10].includes(lesson.id))){
+    assert.equal(lesson.cases.length,5)
     assert.ok(lesson.image_url.startsWith('/images/topic-'))
-    const correct=plainLessons.find(l=>l.id===lesson.id).quiz.map(q=>q.answer)
+    const correct=revisedPresentationCourses.find(c=>c.id===lesson.id).quiz.map(q=>q.answer)
     const result=await (await call('/lessons/'+lesson.id+'/progress',{answers:correct})).json()
     assert.equal(result.score,100);assert.equal(result.completed,true);assert.equal(result.review.length,4)
   }
-  const answers=curriculum[1].quiz.map(q=>q.answer)
-  const wrong=curriculum[1].quiz.map(q=>(q.answer+1)%q.options.length)
+  const firstQuiz=revisedPresentationCourses.find(c=>c.id===1).quiz
+  const answers=firstQuiz.map(q=>q.answer)
+  const wrong=firstQuiz.map(q=>(q.answer+1)%q.options.length)
   assert.equal((await call('/lessons/1/progress',{completed:true})).status,400)
   assert.equal((await (await call('/lessons/1/progress',{answers:wrong})).json()).completed,false)
   const below=[...wrong]; below[0]=answers[0]
@@ -70,9 +79,10 @@ try {
   progressResult=await (await call('/lessons/1/progress',{answers})).json();assert.equal(progressResult.score,100);assert.equal(progressResult.completed,true);assert.equal(progressResult.review.length,4)
   await call('/lessons/1/progress',{answers:wrong})
   lessons=await (await call('/lessons')).json()
-  assert.equal(lessons[0].completed,1,'A failed retry must not erase completion')
-  assert.equal(lessons[0].last_score,0)
-  assert.equal(lessons[0].attempts,5)
+  const firstLesson=lessons.find(lesson=>lesson.id===1)
+  assert.equal(firstLesson.completed,1,'A failed retry must not erase completion')
+  assert.equal(firstLesson.last_score,0)
+  assert.equal(firstLesson.attempts,5)
   assert.equal((await call('/lessons/9999/progress',{answers})).status,404)
   const adminToken=token
   assert.equal((await call('/admin/users',{name:'Weak Password',username:'weak-password',email:'weak@example.test',password:'password'})).status,400)
@@ -103,13 +113,14 @@ try {
   const learner=report.users.find(u=>u.username==='dashboard@example.test')
   assert.equal(learner.viewed,2)
   assert.equal(learner.average,100)
-  assert.equal(learner.courses[0].opens,2)
-  assert.equal(learner.courses[0].last_score,100)
-  assert.equal(learner.courses[0].history.length,2)
+  const learnerFirstCourse=learner.courses.find(course=>course.id===1)
+  assert.equal(learnerFirstCourse.opens,2)
+  assert.equal(learnerFirstCourse.last_score,100)
+  assert.equal(learnerFirstCourse.history.length,2)
   const detail=await (await call('/admin/users/'+learner.id+'/details')).json()
   assert.equal(detail.login_count,1)
-  assert.ok([lessons[0].title,lessons[1].title].includes(detail.last_lesson.title))
-  assert.equal(detail.courses[0].opens,2)
+  assert.ok([lessons.find(lesson=>lesson.id===1).title,lessons.find(lesson=>lesson.id===2).title].includes(detail.last_lesson.title))
+  assert.equal(detail.courses.find(course=>course.id===1).opens,2)
   assert.equal(detail.summary.viewed,2)
   console.log('PASS: dashboard totals, student isolation, unique views, login count, history and admin authorization')
   assert.equal((await call('/admin/users/'+learner.id+'/password',{password:'short'})).status,400)
@@ -194,7 +205,7 @@ try {
   assert.equal((await call('/lessons')).status,200)
   token=adminToken
   assert.equal((await call('/admin/analytics')).status,200,'Other users remain signed in')
-  assert.equal((await call('/auth/login',{identifier:'Galsan',password:'Galsan0423'})).status,200)
+  assert.equal((await call('/auth/login',{identifier:'Galsan',password:adminPassword})).status,200)
   const dataImage='data:image/svg+xml;base64,'+Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 9"><rect width="16" height="9" fill="#2563eb"/></svg>').toString('base64')
   const authoredLesson={
     title:'Админы гараар үүсгэсэн сургалт',
@@ -230,7 +241,23 @@ try {
   assert.equal(authored.image_url,dataImage)
   progressResult=await (await call('/lessons/'+authoredId+'/progress',{answers:[1]})).json();assert.equal(progressResult.score,100);assert.equal(progressResult.completed,true)
   token=adminToken
+  const archived=await fetch('http://127.0.0.1:'+port+'/api/admin/lessons/'+authoredId,{method:'DELETE',headers:{Authorization:'Bearer '+token}})
+  assert.equal(archived.status,200)
+  token=(await (await call('/auth/login',{identifier:'dashboard-updated@example.test',password:'Self-Changed-Password-9!'})).json()).token
+  assert.equal((await (await call('/lessons')).json()).some(lesson=>lesson.id===authoredId),false,'Archived lesson is hidden from learners')
+  assert.equal((await call('/lessons/'+authoredId+'/progress',{answers:[1]})).status,404,'Archived lesson cannot receive new attempts')
+  token=adminToken
+  const archivedOverview=await (await call('/admin/overview')).json()
+  assert.equal(Number(archivedOverview.lessons.find(lesson=>lesson.id===authoredId)?.archived),1)
+  const restored=await fetch('http://127.0.0.1:'+port+'/api/admin/lessons/'+authoredId+'/archive',{method:'PATCH',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify({archived:false})})
+  assert.equal(restored.status,200)
+  token=(await (await call('/auth/login',{identifier:'dashboard-updated@example.test',password:'Self-Changed-Password-9!'})).json()).token
+  const restoredLesson=(await (await call('/lessons')).json()).find(lesson=>lesson.id===authoredId)
+  assert.equal(restoredLesson?.completed,1,'Restored lesson keeps completion')
+  assert.equal(restoredLesson?.attempts,1,'Restored lesson keeps exam attempts')
+  token=adminToken
   console.log('PASS: admin lesson authoring, full content update, validation, student delivery and scoring')
+  console.log('PASS: lesson archive hides content, blocks new attempts, preserves progress and restores safely')
   console.log('PASS: self-service password verification, validation, user isolation, session revocation and re-login')
   console.log('PASS: expanded theory, 0/25/50/100% scores, attempt count, latest score, persistent completion')
   console.log('PASS: security headers, forged token rejection, SQL injection resistance, login throttling, password policy and quiz-answer secrecy')

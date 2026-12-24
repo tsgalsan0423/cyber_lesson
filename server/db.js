@@ -1,9 +1,12 @@
 import Database from 'better-sqlite3'
-import { Pool } from 'pg'
+import { Pool, types } from 'pg'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
+
+// PostgreSQL returns count(*) as a string; SQLite returns a number.
+types.setTypeParser(types.builtins.INT8, Number)
 
 function params(sql) {
   let index = 0
@@ -55,6 +58,8 @@ function createPostgres() {
     idleTimeoutMillis: 30000,
     connectionTimeoutMillis: 10000
   })
+  // Without a listener, a database restart would crash the server.
+  pool.on('error', (error) => console.error('PostgreSQL холболт тасарлаа:', error.message))
   return {
     dialect: 'postgres',
     exec: async (sql) => pool.query(sql),

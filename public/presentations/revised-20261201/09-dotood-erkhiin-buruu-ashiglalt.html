@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="mn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>09. Дотоод эрхийн буруу ашиглалт — сургалт</title>
+<link rel="stylesheet" href="/presentations/revised-20261201/assets/fdd672e67e867870e92c.css"></head>
+<body data-lesson-id="19">
+<div id="stage">
+ <div id="bgfx"></div>
+ <canvas id="gl"></canvas>
+ <div id="shade"></div>
+<section class="slide cov" data-type="cover" data-lvl="АНХАН ШАТ" data-wide="1">
+ <div class="col" style="top:176px;width:920px">
+  <div class="kick rv" style="--i:0">Хичээл 09 · Мэдээллээ хамгаалах</div>
+  <h1 class="h1x rv" style="--i:1;--h1:78px">Дотоод эрхийн <span class="g">буруу ашиглалт</span></h1>
+  <p class="lead rv" style="--i:2;max-width:800px">Ажилтан, гэрээт эсвэл хуучин ажилтан эрхээ санаатай, санамсаргүй буруу ашиглах эрсдэлийг ойлгоно.</p>
+  <div class="chips rv" style="--i:3"><span class="chip"><i data-ic="school"></i>Анхан</span><span class="chip"><i data-ic="clock"></i>18–22 мин</span><span class="chip"><i data-ic="layers"></i>4 сэдэв · 2 дадлага · 4 асуулт</span></div>
+  <div class="start rv" style="--i:4"><span class="key">→</span><span class="key">Space</span> дараах <span style="width:18px"></span><span class="key">←</span> өмнөх <span style="width:18px"></span><span class="key">F</span> бүтэн дэлгэц</div>
+ </div>
+</section>
+
+<section class="slide" data-type="goals" data-lvl="ЗОРИЛГО">
+ <div class="col">
+  <div class="kick rv" style="--i:0">Зорилго</div>
+  <h2 class="rv" style="--i:1">Энэ хичээлийн <span class="g">дараа та</span></h2>
+  <div class="goals rv" style="--i:2"><div class="gl" data-i data-k="g0"><span class="n">01</span><p>Дотоод эрхийн буруу ашиглалт халдлагыг энгийн жишээгээр тайлбарлах.</p></div><div class="gl" data-i data-k="g1"><span class="n">02</span><p>Халдлага хэрхэн эхэлж, ямар дарааллаар нөлөөлдгийг таних.</p></div><div class="gl" data-i data-k="g2"><span class="n">03</span><p>Сэжигтэй үед хийх зөв эхний алхмыг сонгох.</p></div></div>
+  <div class="tip2 rv mt2" style="--i:3"><i data-ic="hand"></i>Карт эсвэл 3D дугаар дээр дарж тодруулаарай</div>
+ </div>
+</section>
+
+<section class="slide" data-type="theory" data-lvl="ОНОЛ">
+ <div class="col">
+  <div class="kick rv" style="--i:0">Онол · 01 / 04</div>
+  <h2 class="h2x rv" style="--i:1;--h2:60px">Энэ халдлага юу вэ?</h2>
+  <div class="big1 rv" style="--i:2"><small>ГОЛ ОЙЛГОЛТ</small><p>Байгууллагын ажилтан, гэрээт хүн эсвэл хуучин ажилтан өөрт байгаа эрхээ санаатай эсвэл санамсаргүй буруу ашиглахыг дотоод эрсдэл гэдэг.</p></div>
+  
+ </div>
+ 
+</section>
+
+<section class="slide" data-type="theory" data-lvl="ОНОЛ" data-steps="4">
+ <div class="col">
+  <div class="kick rv" style="--i:0">Онол · 02 / 04</div>
+  <h2 class="h2x rv" style="--i:1;--h2:60px">Хэрхэн явагддаг вэ?</h2>
+  <div class="pts rv" style="--i:2"><div class="pt" data-i data-k="p0"><span class="pn">01</span><p>Жишээ нь буруу хүнд файл явуулах, хэрэггүй олон файл татах, ажлаас гарахдаа мэдээлэл авч явах, бусдын эрхээр нэвтрэх.</p></div><div class="pt" data-i data-k="p1"><span class="pn">02</span><p>Доорх зурагт халдлагын эхлэлээс нөлөө хүртэлх үндсэн дарааллыг харуулав.</p></div></div>
+  <div class="proc rv" style="--i:3"><h4><i data-ic="list"></i>Халдлага хэрхэн явагддаг вэ?</h4><div class="ps" data-step="0"><span class="d">01</span><span>Хүнд ажилд хэрэгтэй системийн эрх олгогдоно</span></div><div class="ps" data-step="1"><span class="d">02</span><span>Эрх санаатай эсвэл андуурч буруу ашиглагдана</span></div><div class="ps" data-step="2"><span class="d">03</span><span>Мэдээлэл хуулж, өөрчилж, буруу хүнд илгээнэ</span></div><div class="ps" data-step="3"><span class="d">04</span><span>Нууцлал, үнэн зөв байдал эсвэл үйл ажиллагаанд хохирол учирна</span></div><span class="hint">→ / Space — дараагийн алхам</span></div>
+ </div>
+ 
+</section>
+
+<section class="slide" data-type="theory" data-lvl="ОНОЛ">
+ <div class="col">
+  <div class="kick rv" style="--i:0">Онол · 03 / 04</div>
+  <h2 class="h2x rv" style="--i:1;--h2:60px">Яаж таних вэ?</h2>
+  <div class="pts rv" style="--i:2"><div class="pt" data-i data-k="p0"><span class="pn">01</span><p>Дотоод хүн системийг мэддэг учраас үйлдэл нь ердийн ажилтай төстэй харагдаж болно. Иймээс зөвхөн ажилд хэрэгтэй хамгийн бага эрх олгоно.</p></div><div class="pt" data-i data-k="p1"><span class="pn">02</span><p>Анхаарах шинж: <b>Хэрэгцээгүй олон файл татах, буруу хүнд илгээх, бусдын эрхээр нэвтрэх.</b></p></div></div>
+  <div class="tip2 rv mt2" style="--i:3"><i data-ic="hand"></i>Карт эсвэл 3D дугаар дээр дарж тодруулаарай</div>
+ </div>
+ 
+</section>
+
+<section class="slide" data-type="theory" data-lvl="ОНОЛ">
+ <div class="col">
+  <div class="kick rv" style="--i:0">Онол · 04 / 04</div>
+  <h2 class="h2x rv" style="--i:1;--h2:60px">Ямар арга хэмжээ авах вэ?</h2>
+  <div class="pts rv" style="--i:2"><div class="pt" data-i data-k="p0"><span class="pn">01</span><p>Нууц үгээ хуваалцахгүй, сэжигтэй хүсэлтийг удирдах албан тушаалтны нэртэй байсан ч баталгаажуулж, дүрэм зөрчсөн үйлдлийг зөв сувгаар мэдээлнэ.</p></div><div class="pt" data-i data-k="p1"><span class="pn">02</span><p>Зөв алхам: <b>Хамгийн бага эрхийн зарчим мөрдөж, сэжигтэй үйлдлийг зөв сувгаар мэдээлэх.</b></p></div></div>
+  <div class="tip2 rv mt2" style="--i:3"><i data-ic="hand"></i>Карт эсвэл 3D дугаар дээр дарж тодруулаарай</div>
+ </div>
+ 
+</section>
+
+<section class="slide" data-type="case" data-lvl="ДАДЛАГА" data-mid="1" data-steps="2">
+ <div class="col">
+  <div class="kick rv" style="--i:0">Бодит жишээ ба дадлага · 1 / 2</div>
+  <h2 class="h2x rv" style="--i:1;--h2:54px">Шинж тэмдгийг таних</h2>
+  <div class="case rv" style="--i:2"><div class="bar2"><i></i><i></i><i></i><span>ТОХИОЛДОЛ 01</span><em>● Анхаар</em></div><div class="bd"><p>Ажлын үеэр дараах шинж илэрлээ: Хэрэгцээгүй олон файл татах, буруу хүнд илгээх, бусдын эрхээр нэвтрэх.</p><p class=q>Та үүнийг хэрхэн шалгаж, хэнд мэдээлэх вэ?</p></div></div>
+  <div class="note c tsk rv" style="--i:3"><i data-ic="target"></i><div><b class="lb">ДААЛГАВАР</b>Илэрсэн шинж, цаг, хийсэн үйлдэл гэсэн гурван баримтыг бичээрэй.</div></div>
+  <div class="rvl rv" style="--i:4"><button class="rbtn2"><i data-ic="eye"></i><span>Тайлбарыг харах</span></button><span class="hint">эсвэл → дар</span></div>
+  <div class="ans"><div><div class="note"><i data-ic="shieldok"></i><div><b class="lb">ТАЙЛБАР · ЗӨВ ҮЙЛДЭЛ</b>Энэ нь Дотоод эрхийн буруу ашиглалт төрлийн эрсдэлийн шинж байж болно. Таамгаар засахын оронд баримтыг тэмдэглэж, хамгийн бага эрхийн зарчим мөрдөж, сэжигтэй үйлдлийг зөв сувгаар мэдээлэх.</div></div></div></div>
+ </div>
+</section>
+
+<section class="slide" data-type="case" data-lvl="ДАДЛАГА" data-mid="1" data-steps="2">
+ <div class="col">
+  <div class="kick rv" style="--i:0">Бодит жишээ ба дадлага · 2 / 2</div>
+  <h2 class="h2x rv" style="--i:1;--h2:54px">Зөв эхний алхам</h2>
+  <div class="case rv" style="--i:2"><div class="bar2"><i></i><i></i><i></i><span>ТОХИОЛДОЛ 02</span><em>● Анхаар</em></div><div class="bd"><p>Нөхцөл байдлыг дордуулах магадлалтай үйлдэл: Нууц үг, бүртгэлээ бусадтай хуваалцах.</p><p class=q>Үүний оронд ямар алхам хийх вэ?</p></div></div>
+  <div class="note c tsk rv" style="--i:3"><i data-ic="target"></i><div><b class="lb">ДААЛГАВАР</b>Хийхгүй нэг үйлдэл, хийх нэг зөв үйлдлийг нэрлээрэй.</div></div>
+  <div class="rvl rv" style="--i:4"><button class="rbtn2"><i data-ic="eye"></i><span>Тайлбарыг харах</span></button><span class="hint">эсвэл → дар</span></div>
+  <div class="ans"><div><div class="note"><i data-ic="shieldok"></i><div><b class="lb">ТАЙЛБАР · ЗӨВ ҮЙЛДЭЛ</b>Зөв сонголт бол хамгийн бага эрхийн зарчим мөрдөж, сэжигтэй үйлдлийг зөв сувгаар мэдээлэх. Ингэснээр эрсдэлийг нэмэгдүүлэхгүйгээр мэргэжлийн баг шалгах боломжтой.</div></div></div></div>
+ </div>
+</section>
+
+<section class="slide sumx" data-type="summary" data-lvl="ГОЛ САНАА">
+ <div class="col">
+  <div class="kick rv" style="--i:0">Гол санаа</div>
+  <h2 class="rv" style="--i:1">Санаж <span class="gm">явах зүйлс</span></h2>
+  <div class="chk rv" style="--i:2"><div class="ck" data-i><div class="bx"><i data-ic="check"></i></div><b>Байгууллагын ажилтан, гэрээт хүн эсвэл хуучин ажилтан өөрт байгаа эрхээ санаатай эсвэл санамсаргүй буруу ашиглахыг дотоод эрсдэл гэдэг.</b></div><div class="ck" data-i><div class="bx"><i data-ic="check"></i></div><b>Дотоод хүн системийг мэддэг учраас үйлдэл нь ердийн ажилтай төстэй харагдаж болно. Иймээс зөвхөн ажилд хэрэгтэй хамгийн бага эрх олгоно.</b></div><div class="ck" data-i><div class="bx"><i data-ic="check"></i></div><b>Нууц үгээ хуваалцахгүй, сэжигтэй хүсэлтийг удирдах албан тушаалтны нэртэй байсан ч баталгаажуулж, дүрэм зөрчсөн үйлдлийг зөв сувгаар мэдээлнэ.</b></div></div>
+  <div class="ckc rv" style="--i:3"><b class="ckn">0</b>/ 3 тэмдэглэсэн · мөр бүр дээр дарж ойлгосноо тэмдэглээрэй</div>
+ </div>
+</section>
+
+<section class="slide" data-type="quiz" data-lvl="ШАЛГАЛТ" data-mid="1" data-steps="4">
+ <div class="col" style="top:116px">
+  <div class="kick rv" style="--i:0">Шалгалтын асуултууд</div>
+  <h2 class="rv" style="--i:1">Өөрийгөө <span class="g">шалгаарай</span></h2>
+  <div class="qhd rv" style="--i:2"><button class="qd" data-step="0">01</button><button class="qd" data-step="1">02</button><button class="qd" data-step="2">03</button><button class="qd" data-step="3">04</button><span class="qsc">ОНОО<b>0</b>/ 4</span></div>
+  <div class="qbox rv" style="--i:3"><div class="qq"><h3><small>АСУУЛТ 1 / 4</small>Дотоод эрхийн буруу ашиглалт-ийн зөв тайлбар аль вэ?</h3><div class="opts"><button class="op" data-ok="1"><span class="L">A</span><span>Байгууллагын ажилтан, гэрээт хүн эсвэл хуучин ажилтан өөрт байгаа эрхээ санаатай эсвэл санамсаргүй буруу ашиглахыг дотоод эрсдэл гэдэг.</span></button><button class="op" data-ok="0"><span class="L">B</span><span>Зөвхөн төхөөрөмжийн загвар</span></button><button class="op" data-ok="0"><span class="L">C</span><span>Интернэтийн хурдны нэр</span></button></div><div class="qx"><div><div class="note"><i data-ic="spark"></i><div><b class="lb">ТАЙЛБАР</b>Байгууллагын ажилтан, гэрээт хүн эсвэл хуучин ажилтан өөрт байгаа эрхээ санаатай эсвэл санамсаргүй буруу ашиглахыг дотоод эрсдэл гэдэг.</div></div></div></div></div><div class="qq"><h3><small>АСУУЛТ 2 / 4</small>Анхаарах шинж аль вэ?</h3><div class="opts"><button class="op" data-ok="1"><span class="L">A</span><span>Хэрэгцээгүй олон файл татах, буруу хүнд илгээх, бусдын эрхээр нэвтрэх</span></button><button class="op" data-ok="0"><span class="L">B</span><span>Дэлгэцийн гэрэл хэвийн байх</span></button><button class="op" data-ok="0"><span class="L">C</span><span>Гар ажиллаж байх</span></button></div><div class="qx"><div><div class="note"><i data-ic="spark"></i><div><b class="lb">ТАЙЛБАР</b>Анхаарах гол шинж: Хэрэгцээгүй олон файл татах, буруу хүнд илгээх, бусдын эрхээр нэвтрэх.</div></div></div></div></div><div class="qq"><h3><small>АСУУЛТ 3 / 4</small>Зөв эхний үйлдэл аль вэ?</h3><div class="opts"><button class="op" data-ok="0"><span class="L">A</span><span>Нууц үг, бүртгэлээ бусадтай хуваалцах</span></button><button class="op" data-ok="1"><span class="L">B</span><span>Хамгийн бага эрхийн зарчим мөрдөж, сэжигтэй үйлдлийг зөв сувгаар мэдээлэх</span></button><button class="op" data-ok="0"><span class="L">C</span><span>Сэжигтэй зүйлээ бусдад дамжуулах</span></button></div><div class="qx"><div><div class="note"><i data-ic="spark"></i><div><b class="lb">ТАЙЛБАР</b>Зөв алхам: Хамгийн бага эрхийн зарчим мөрдөж, сэжигтэй үйлдлийг зөв сувгаар мэдээлэх.</div></div></div></div></div><div class="qq"><h3><small>АСУУЛТ 4 / 4</small>Сэжигтэй үед аль зарчим зөв вэ?</h3><div class="opts"><button class="op" data-ok="1"><span class="L">A</span><span>Баримтыг тэмдэглэж, хариуцсан багт мэдээлэх</span></button><button class="op" data-ok="0"><span class="L">B</span><span>Өөрөө туршиж халдлагыг үргэлжлүүлэх</span></button><button class="op" data-ok="0"><span class="L">C</span><span>Нууц үгээ бусдад өгөх</span></button></div><div class="qx"><div><div class="note"><i data-ic="spark"></i><div><b class="lb">ТАЙЛБАР</b>Шинж, цаг, хийсэн үйлдлээ тэмдэглэн хариуцсан багт эрт мэдээлэх нь зөв.</div></div></div></div></div></div>
+  <div class="qfin"><i data-ic="badge"></i><span></span><button class="rbtn qreset">Дахин эхлэх</button></div>
+  <div class="qkeys rv" style="--i:4"><span class="key">A</span><span class="key">B</span><span class="key">C</span> хариулах · <span class="key">→</span> дараагийн асуулт</div>
+ </div>
+</section>
+
+<section class="slide endx" data-type="end" data-lvl="ДҮГНЭЛТ" data-wide="1">
+ <div class="col" style="top:200px">
+  <div class="kick rv" style="--i:0">Хичээл 09 · дууслаа</div>
+  <h1 class="rv" style="--i:1">Баярлалаа<span class="g">!</span></h1>
+  <p class="lead rv" style="--i:2">Та «<b>Дотоод эрхийн буруу ашиглалт</b>» хичээлийг үзэж дууслаа. Сурсан дадлаа өдөр бүр хэрэгжүүлээрэй.</p>
+  <div class="res rv" style="--i:3">
+   <div class="card"><div class="k">ШАЛГАЛТ</div><div class="v qv">—</div><div class="s qs">Шалгалтын слайд дээр хариулаарай</div></div>
+   <div class="card"><div class="k">АГУУЛГА</div><div class="v">4<small>сэдэв</small></div><div class="s">2 дадлага · 3 гол санаа</div></div>
+  </div>
+  <div class="acts rv" style="--i:4"><a class="btnx restart" data-i href="#1"><i data-ic="refresh"></i>Эхнээс нь</a><button type="button"  class="btnx" data-i data-return-course><i data-ic="grid"></i>Бүх хичээл</button><button type="button" id="lesson-exam" class="btnx pri" disabled>Шалгалт руу орох</button></div>
+ </div>
+</section>
+
+ <div id="chrome">
+  <div class="brand"><svg class="i" viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6l7-3z"/></svg>КИБЕР АЮУЛГҮЙ БАЙДАЛ <span>· ХИЧЭЭЛ <b>09</b></span></div>
+  <div class="lvl" id="lvl">СУРГАЛТ</div>
+  <div class="bar"><button type="button"  class="nb" title="Бүх хичээл" data-return-course><svg class="i" viewBox="0 0 24 24"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg></button><div class="segs" id="segs"></div><div class="num"><b id="cur">01</b> / <span id="tot">00</span></div>
+   <button class="nb" id="prev" title="Өмнөх (←)"><svg class="i" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+   <button class="nb" id="next" title="Дараах (→, Space)"><svg class="i" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+   <button class="nb" id="fs" title="Бүтэн дэлгэц (F)"><svg class="i" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>
+ </div>
+</div>
+<script src="/presentations/revised-20261201/assets/8a5f7249903b54d30f79.js"></script>
+<script src="/presentations/revised-20261201/assets/3afc21cbb24bad0d58ee.js"></script>
+<script src="/presentations/revised-20261201/assets/d1765608f2847d7f34cc.js"></script>
+<script src="/presentations/revised-20261201/assets/05a87d10063680bda798.js"></script>
+<script src="/presentations/revised-20261201/assets/a04c2f806155f0b0a3ef.js"></script>
+<script src="/presentations/revised-20261201/assets/07f863e46813f20db3ea.js"></script>
+<script src="/presentations/revised-20261201/assets/82ccee1ed8b08d61b5da.js"></script><script src="/presentations/direct-text-v1.js"></script><script src="/presentations/content-sync-v2.js"></script></body></html>

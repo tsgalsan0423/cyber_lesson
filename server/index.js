@@ -1,3 +1,7 @@
+import {presentationChanges} from '../shared/presentation-edits.js'
+import {revisedPresentationCatalog} from '../shared/revised-presentation-catalog.js'
+import {ensureCyberIntroCourse} from './cyber-intro-course.js'
+import {installRevisedPresentations} from './install-revised-presentations.js'
 import express from 'express'
 import { installAnalytics } from './analytics.js'
 import { installAudit } from './audit.js'
@@ -7,27 +11,50 @@ import { createNotification,installNotifications } from './notifications.js'
 import { curriculum } from './curriculum.js'
 import { foundations } from './foundations.js'
 import { additionalCourses } from './additional-courses.js'
+import { combinedSecurityCourseTitle, consolidatedSecurityCourses, securityFoundationCourses } from './security-foundations-course.js'
 import { createDatabase } from './db.js'
 import { canResetPassword } from './org-scope.js'
+import { sortLessons } from './lesson-order.js'
+import { createRecoveryHandler } from './recovery-handler.js'
+import { plainLessons } from './plain-language.js'
 import bcrypt from 'bcryptjs'
 import jwt from 'jsonwebtoken'
+import { randomBytes } from 'node:crypto'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
-const db = createDatabase()
 const app = express()
 const PORT = process.env.PORT || 3001
 const JWT_SECRET = process.env.JWT_SECRET || 'dev-secret-change-in-production'
 const PRODUCTION = process.env.NODE_ENV === 'production'
 if(PRODUCTION&&(JWT_SECRET==='dev-secret-change-in-production'||Buffer.byteLength(JWT_SECRET)<32)) throw new Error('Production орчинд 32+ тэмдэгттэй JWT_SECRET тохируулна уу.')
+// Without this, a container would silently write to a SQLite file that is lost on every redeploy.
+if(PRODUCTION&&!process.env.DATABASE_URL&&!process.env.DATABASE_PATH) throw new Error('Production орчинд DATABASE_URL тохируулна уу.')
+// Number of reverse proxies in front of the app. Must be exact: too high lets clients spoof their IP via X-Forwarded-For.
+const TRUST_PROXY = process.env.TRUST_PROXY || '0'
+if(!/^\d$/.test(TRUST_PROXY)) throw new Error('TRUST_PROXY нь урд байгаа proxy-ийн тоо (0–9) байна.')
+const db = createDatabase()
+
+// Client-sent headers such as cf-connecting-ip are not trusted; TRUST_PROXY decides which X-Forwarded-For entry counts.
+const clientIp=req=>String(req.ip||'unknown').slice(0,64)
+const clientDeviceId=req=>{
+  const value=String(req.headers['x-device-id']||'').trim()
+  return /^[a-z0-9_-]{16,80}$/i.test(value)?value:'unknown'
+}
+const clientUserAgent=req=>String(req.headers['user-agent']||'unknown').slice(0,500)
 
 app.disable('x-powered-by')
+app.set('trust proxy', Number(TRUST_PROXY))
 app.use((req,res,next)=>{
   res.set({
     'X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY','Referrer-Policy':'no-referrer',
     'Permissions-Policy':'camera=(), microphone=(), geolocation=()',
     'Content-Security-Policy':"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; connect-src 'self'; frame-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+  })
+  if(req.path==='/presentations/cyber-intro-v3.html'||revisedPresentationCatalog.some(c=>c.url===req.path))res.set({
+    'X-Frame-Options':'SAMEORIGIN',
+    'Content-Security-Policy':"default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src data:; img-src data:; connect-src 'none'; frame-ancestors 'self'; base-uri 'none'; form-action 'none'"
   })
   if(req.path.startsWith('/api/'))res.set('Cache-Control','no-store')
   if(req.secure)res.set('Strict-Transport-Security','max-age=31536000; includeSubDomains')
@@ -61,7 +88,9 @@ if (db.dialect === 'postgres') {
       content_json TEXT NOT NULL DEFAULT '[]',
       quiz_json TEXT NOT NULL DEFAULT '[]',
       image_url TEXT,
-      cases_json TEXT
+      cases_json TEXT,
+      archived INTEGER NOT NULL DEFAULT 0,
+      archived_at TIMESTAMPTZ
     );
     CREATE TABLE IF NOT EXISTS progress (
       user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -88,7 +117,9 @@ if (db.dialect === 'postgres') {
     level TEXT NOT NULL,
     category TEXT NOT NULL,
     video_url TEXT NOT NULL,
-    accent TEXT NOT NULL
+    accent TEXT NOT NULL,
+    archived INTEGER NOT NULL DEFAULT 0,
+    archived_at TEXT
   );
   CREATE TABLE IF NOT EXISTS progress (
     user_id INTEGER NOT NULL,
@@ -132,6 +163,14 @@ function parseJson(value, fallback) {
 for (const column of ['objectives_json','summary_json']) {
   if (db.dialect === 'postgres') await db.exec(`ALTER TABLE lessons ADD COLUMN IF NOT EXISTS ${column} TEXT`)
   else if (!(await db.all('PRAGMA table_info(lessons)')).some(c=>c.name===column)) await db.exec(`ALTER TABLE lessons ADD COLUMN ${column} TEXT`)
+}
+if (db.dialect === 'postgres') {
+  await db.exec('ALTER TABLE lessons ADD COLUMN IF NOT EXISTS archived INTEGER NOT NULL DEFAULT 0')
+  await db.exec('ALTER TABLE lessons ADD COLUMN IF NOT EXISTS archived_at TIMESTAMPTZ')
+} else {
+  const lessonColumns=(await db.all('PRAGMA table_info(lessons)')).map(column=>column.name)
+  if(!lessonColumns.includes('archived'))await db.exec('ALTER TABLE lessons ADD COLUMN archived INTEGER NOT NULL DEFAULT 0')
+  if(!lessonColumns.includes('archived_at'))await db.exec('ALTER TABLE lessons ADD COLUMN archived_at TEXT')
 }
 const learningList = value => (Array.isArray(value)?value:[]).map(x=>String(x).trim().slice(0,1500)).filter(Boolean).slice(0,10)
 
@@ -183,7 +222,10 @@ function normalizeLessonInput(body) {
     title: trimmed(step.title, 160),
     text: trimmed(step.text, 7000),
     task: trimmed(step.task, 1000),
-    icon: trimmed(step.icon, 30) || 'shield'
+    icon: trimmed(step.icon, 30) || 'shield',
+    process: learningList(step.process).slice(0,6),
+    diagram: ['information','cia'].includes(step.diagram) ? step.diagram : '',
+    tone: /^#[0-9a-f]{6}$/i.test(step.tone||'') ? step.tone : '#22d3a7'
   })) : []
   if (!content.length || content.some((step) => !step.title || !step.text)) throw new Error('Онол хэсэгт дор хаяж нэг гарчиг, агуулгатай блок оруулна уу.')
 
@@ -214,7 +256,7 @@ function normalizeLessonInput(body) {
 }
 
 const lessons = [
-  [1, 'Фишинг халдлагыг таних нь', 'Хуурамч имэйл, холбоос болон яаралтай үйлдэл шаардах мессежийг хэрхэн таних вэ?', '08:24', 'Анхан', 'Сошиал инженерчлэл', 'https://www.youtube.com/embed/XBkzBrXlle0', '#8b5cf6'],
+  [1, 'Хуурамч цахим шуудан, зурвасыг таних', 'Хуурамч цахим шуудан, холбоос болон яаралтай үйлдэл шаардах зурвасыг хэрхэн таних вэ?', '08:24', 'Анхан', 'Хуурамч хүсэлтээс сэргийлэх', 'https://www.youtube.com/embed/XBkzBrXlle0', '#8b5cf6'],
   [2, 'Хүчирхэг нууц үг ба MFA', 'Нууц үгийн зөв дадал, password manager болон олон шатлалт баталгаажуулалт.', '11:10', 'Анхан', 'Бүртгэл хамгаалалт', 'https://www.youtube.com/embed/3NjQ9b3pgIg', '#22d3a7'],
   [3, 'Нийтийн Wi-Fi-ийн эрсдэл', 'Нээлттэй сүлжээнд мэдээллээ алдахгүй байхад VPN ба HTTPS хэрхэн тусалдаг вэ?', '09:45', 'Дунд', 'Сүлжээний аюулгүй байдал', 'https://www.youtube.com/embed/Dk-ZqQ-bfy4', '#38bdf8'],
   [4, 'Ransomware-ээс сэргийлэх нь', 'Хорт програм хэрхэн тархдаг, backup яагаад хэрэгтэй, халдлагын үед юу хийх вэ?', '13:32', 'Дунд', 'Хортой програм', 'https://www.youtube.com/embed/8zO7bH9mQ5Y', '#fb7185'],
@@ -244,30 +286,75 @@ if (!await db.get('SELECT version FROM curriculum_migrations WHERE version=?', [
   if (db.dialect === 'postgres') await db.exec("SELECT setval(pg_get_serial_sequence('lessons','id'), (SELECT COALESCE(MAX(id), 1) FROM lessons), true)")
 }
 await installPlainLanguage(db)
-const existingAdmin = await db.get("SELECT id,password_hash FROM users WHERE lower(username) = lower('Galsan') OR lower(email) = lower('admin@securelab.mn')")
-if (existingAdmin) {
-  if(PRODUCTION&&await bcrypt.compare('Galsan0423',existingAdmin.password_hash))throw new Error('Production эхлүүлэхийн өмнө development админы нууц үгийг солино уу.')
-} else {
-  const initialAdminPassword=process.env.ADMIN_PASSWORD||(PRODUCTION?null:'Galsan0423')
-  if(!initialAdminPassword)throw new Error('Анхны админ үүсгэхийн тулд ADMIN_PASSWORD тохируулна уу.')
-  const adminPassword = bcrypt.hashSync(initialAdminPassword, 12)
-  await db.run("INSERT INTO users (name, username, email, password_hash, role) VALUES ('Galsan', 'Galsan', 'admin@securelab.mn', ?, 'admin')", [adminPassword])
+if (!await db.get('SELECT version FROM curriculum_migrations WHERE version=?', ['security-foundations-split-v3'])) {
+  await db.transaction(async tx=>{
+    for(const [index,course] of securityFoundationCourses.entries()){
+      const existing=await tx.get('SELECT id FROM lessons WHERE title=? OR title=? OR title=? ORDER BY id LIMIT 1',[course.title,course.legacyTitle||course.title,index===0?combinedSecurityCourseTitle:course.title])
+      const values=[course.title,course.description,course.duration,course.level,course.category,course.accent,JSON.stringify(course.content),JSON.stringify(course.cases),JSON.stringify(course.quiz),course.image_url,JSON.stringify(course.objectives),JSON.stringify(course.summary)]
+      if(existing)await tx.run("UPDATE lessons SET title=?,description=?,duration=?,level=?,category=?,video_url='',accent=?,content_json=?,cases_json=?,quiz_json=?,image_url=?,objectives_json=?,summary_json=? WHERE id=?",[...values,existing.id])
+      else await tx.run("INSERT INTO lessons (title,description,duration,level,category,video_url,accent,content_json,cases_json,quiz_json,image_url,objectives_json,summary_json) VALUES (?,?,?,?,?,'',?,?,?,?,?,?,?)",values)
+    }
+    for(const {targetId,course} of consolidatedSecurityCourses){
+      const values=[course.title,course.description,course.duration,course.level,course.category,course.accent,JSON.stringify(course.content),JSON.stringify(course.cases),JSON.stringify(course.quiz),course.image_url,JSON.stringify(course.objectives),JSON.stringify(course.summary),targetId]
+      await tx.run("UPDATE lessons SET title=?,description=?,duration=?,level=?,category=?,video_url='',accent=?,content_json=?,cases_json=?,quiz_json=?,image_url=?,objectives_json=?,summary_json=? WHERE id=?",values)
+    }
+    await tx.run('INSERT INTO curriculum_migrations (version) VALUES (?)',['security-foundations-split-v3'])
+  })
+  if (db.dialect === 'postgres') await db.exec("SELECT setval(pg_get_serial_sequence('lessons','id'), (SELECT COALESCE(MAX(id), 1) FROM lessons), true)")
 }
-
 const passwordError=password=>{
   if(typeof password!=='string'||Buffer.byteLength(password)>72||password.length<12)return 'Нууц үг 12–72 тэмдэгт байна.'
   if(!/[a-z]/.test(password)||!/[A-Z]/.test(password)||!/[0-9]/.test(password)||!/[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>/?`~]/.test(password))return 'Нууц үг том, жижиг үсэг, тоо, тусгай тэмдэгт агуулна.'
   return ''
 }
-const loginAttempts=new Map(),ipLoginAttempts=new Map(),LOGIN_LIMIT=5,IP_LOGIN_LIMIT=30, LOCK_MS=15*60*1000
-const loginKey=(req,identifier)=>`${req.ip}|${identifier.toLowerCase().slice(0,160)}`
+const existingAdmin = await db.get("SELECT id FROM users WHERE role='admin' OR lower(username) = lower('Galsan') OR lower(email) = lower('admin@securelab.mn')")
+if (!existingAdmin) {
+  let initialAdminPassword=process.env.ADMIN_PASSWORD
+  if(!initialAdminPassword){
+    if(PRODUCTION)throw new Error('Анхны админ үүсгэхийн тулд ADMIN_PASSWORD тохируулна уу.')
+    initialAdminPassword=`${randomBytes(12).toString('base64url')}-aA1`
+    console.log(`Local админ үүслээ. Нэвтрэх нэр: Galsan, нууц үг: ${initialAdminPassword} (дахин харуулахгүй)`)
+  }
+  const policyError=passwordError(initialAdminPassword)
+  if(policyError)throw new Error(`ADMIN_PASSWORD: ${policyError}`)
+  const adminPassword = bcrypt.hashSync(initialAdminPassword, 12)
+  await db.run("INSERT INTO users (name, username, email, password_hash, role) VALUES ('Galsan', 'Galsan', 'admin@securelab.mn', ?, 'admin')", [adminPassword])
+}
+
+const loginAttempts=new Map(),loginRateLimits=new Map(),LOGIN_LIMIT=5,DEVICE_LOGIN_LIMIT=30,SHARED_IP_LOGIN_LIMIT=300,RATE_WINDOW_MS=60*1000,LOCK_MS=15*60*1000
+const recoverPassword=createRecoveryHandler({db,env:{...process.env,JWT_SECRET},passwordError})
+app.post('/api/auth/password-reset/:action',async(req,res,next)=>{
+  const action=req.params.action
+  if(!['request','confirm'].includes(action))return res.status(404).json({message:'Хүссэн мэдээлэл олдсонгүй.'})
+  try{
+    const result=await recoverPassword(action,req.body,{ip:clientIp(req),device:clientDeviceId(req)})
+    return res.json(result)
+  }catch(error){
+    if(error.status>=400&&error.status<500||error.status===503){if(error.retry_after)res.set('Retry-After',String(error.retry_after));return res.status(error.status).json({message:error.message,...(error.retry_after?{retry_after:error.retry_after}:{})})}
+    next(error)
+  }
+})
+const loginKey=(req,identifier)=>`${clientIp(req)}|${identifier.toLowerCase().slice(0,160)}`
 const dummyPasswordHash=bcrypt.hashSync('Dummy-Password-Only-9!',12)
 const pruneLoginAttempts=()=>{
   const expiry=Date.now()-LOCK_MS
-  for(const store of [loginAttempts,ipLoginAttempts]){
+  for(const store of [loginAttempts,loginRateLimits]){
     for(const [key,value] of store)if((value.updatedAt||0)<expiry&&(!value.lockedUntil||value.lockedUntil<Date.now()))store.delete(key)
     while(store.size>10000)store.delete(store.keys().next().value)
   }
+}
+const consumeLoginRate=(key,limit)=>{
+  const now=Date.now(),previous=loginRateLimits.get(key)
+  if(previous?.lockedUntil>now)return previous.lockedUntil
+  const current=!previous||now-previous.windowStarted>=RATE_WINDOW_MS?{count:0,windowStarted:now,lockedUntil:0}:previous
+  current.count+=1;current.updatedAt=now
+  if(current.count>limit)current.lockedUntil=now+LOCK_MS
+  loginRateLimits.set(key,current)
+  return current.lockedUntil>now?current.lockedUntil:0
+}
+const loginRateLimit=req=>{
+  const ip=clientIp(req),device=clientDeviceId(req)
+  return Math.max(consumeLoginRate(`device:${ip}:${device}`,DEVICE_LOGIN_LIMIT),consumeLoginRate(`ip:${ip}`,SHARED_IP_LOGIN_LIMIT))
 }
 
 async function auth(req, res, next) {
@@ -288,6 +375,11 @@ function adminOnly(req, res, next) {
   next()
 }
 
+app.get('/api/health', async (req, res) => {
+  await db.get('SELECT 1 ok')
+  res.json({ok:true})
+})
+
 app.post('/api/auth/register', (req, res) => {
   res.status(403).json({ message: 'Нийтийн бүртгэл хаалттай. Хэрэглэгчийг админ үүсгэнэ.' })
 })
@@ -297,8 +389,13 @@ app.post('/api/auth/login', async (req, res) => {
   const identifier = String(body.identifier||body.email||'').trim().slice(0,160)
   const password=typeof body.password==='string'&&Buffer.byteLength(body.password)<=72?body.password:''
   pruneLoginAttempts()
-  const key=loginKey(req,identifier),ipKey=req.ip,record=loginAttempts.get(key),ipRecord=ipLoginAttempts.get(ipKey)
-  const lockedUntil=Math.max(record?.lockedUntil||0,ipRecord?.lockedUntil||0)
+  const rateLockedUntil=loginRateLimit(req)
+  if(rateLockedUntil>Date.now()){
+    const seconds=Math.ceil((rateLockedUntil-Date.now())/1000);res.set('Retry-After',String(seconds))
+    return res.status(429).json({message:`Энэ төхөөрөмжөөс 1 минутанд хэт олон нэвтрэх оролдлого хийсэн байна. ${Math.ceil(seconds/60)} минутын дараа дахин оролдоно уу.`})
+  }
+  const key=loginKey(req,identifier),record=loginAttempts.get(key)
+  const lockedUntil=record?.lockedUntil||0
   if(lockedUntil>Date.now()){
     const seconds=Math.ceil((lockedUntil-Date.now())/1000);res.set('Retry-After',String(seconds))
     return res.status(429).json({message:`Олон удаа буруу оролдсон байна. ${Math.ceil(seconds/60)} минутын дараа дахин оролдоно уу.`})
@@ -306,17 +403,19 @@ app.post('/api/auth/login', async (req, res) => {
   const user = await db.get('SELECT * FROM users WHERE lower(email) = lower(?) OR lower(username) = lower(?)', [identifier, identifier])
   const valid=await bcrypt.compare(password,user?.password_hash||dummyPasswordHash)
   if (!user || !valid){
-    const now=Date.now(),failures=(record?.failures||0)+1,ipFailures=(ipRecord?.failures||0)+1
-    const accountLock=failures>=LOGIN_LIMIT?now+LOCK_MS:0,ipLock=ipFailures>=IP_LOGIN_LIMIT?now+LOCK_MS:0
-    loginAttempts.set(key,{failures,lockedUntil:accountLock,updatedAt:now});ipLoginAttempts.set(ipKey,{failures:ipFailures,lockedUntil:ipLock,updatedAt:now})
-    if(accountLock||ipLock){res.set('Retry-After',String(LOCK_MS/1000));return res.status(429).json({message:'Олон удаа буруу оролдсон байна. 15 минутын дараа дахин оролдоно уу.'})}
+    const now=Date.now(),failures=(record?.failures||0)+1
+    const accountLock=failures>=LOGIN_LIMIT?now+LOCK_MS:0
+    loginAttempts.set(key,{failures,lockedUntil:accountLock,updatedAt:now})
+    if(accountLock){res.set('Retry-After',String(LOCK_MS/1000));return res.status(429).json({message:'Олон удаа буруу оролдсон байна. 15 минутын дараа дахин оролдоно уу.'})}
     return res.status(401).json({ message: 'Нэвтрэх нэр эсвэл нууц үг буруу байна.' })
   }
-  loginAttempts.delete(key);ipLoginAttempts.delete(ipKey)
+  loginAttempts.delete(key)
   if(bcrypt.getRounds(user.password_hash)<12){user.password_hash=await bcrypt.hash(password,12);await db.run('UPDATE users SET password_hash=? WHERE id=?',[user.password_hash,user.id])}
+  // Passwords that predate the policy still work once, but must be replaced.
+  if(!user.must_change_password&&passwordError(password)){user.must_change_password=1;await db.run('UPDATE users SET must_change_password=1 WHERE id=?',[user.id])}
   const safe = { id:user.id,name:user.name,email:user.email,username:user.username,role:user.role,session_version:user.session_version,
     surname:user.surname||'',department:user.department||'',position:user.position||'',phone:user.phone||'',must_change_password:!!user.must_change_password }
-  await db.run('INSERT INTO login_events (user_id) VALUES (?)', [user.id])
+  await db.run('INSERT INTO login_events (user_id,ip_address,device_id,user_agent) VALUES (?,?,?,?)', [user.id,clientIp(req),clientDeviceId(req),clientUserAgent(req)])
   res.json({ user: safe, token: jwt.sign({id:user.id,session_version:user.session_version}, JWT_SECRET, {algorithm:'HS256',issuer:'securelab',audience:'securelab-web',expiresIn:'8h'}) })
 })
 
@@ -333,6 +432,61 @@ if (db.dialect === 'postgres') {
 }
 await installAudit(app, db, auth, adminOnly)
 await installAnalytics(app, db, auth, adminOnly)
+if (!await db.get('SELECT version FROM curriculum_migrations WHERE version=?',['security-foundations-deduplicated-v4'])) {
+  await db.transaction(async tx=>{
+    for(const {targetId,sourceTitle,course} of consolidatedSecurityCourses){
+      const values=[course.title,course.description,course.duration,course.level,course.category,course.accent,JSON.stringify(course.content),JSON.stringify(course.cases),JSON.stringify(course.quiz),course.image_url,JSON.stringify(course.objectives),JSON.stringify(course.summary),targetId]
+      await tx.run("UPDATE lessons SET title=?,description=?,duration=?,level=?,category=?,video_url='',accent=?,content_json=?,cases_json=?,quiz_json=?,image_url=?,objectives_json=?,summary_json=? WHERE id=?",values)
+      const duplicate=await tx.get('SELECT id FROM lessons WHERE title=? AND id<>?',[sourceTitle,targetId])
+      if(!duplicate)continue
+      for(const source of await tx.all('SELECT * FROM progress WHERE lesson_id=?',[duplicate.id])){
+        const target=await tx.get('SELECT * FROM progress WHERE user_id=? AND lesson_id=?',[source.user_id,targetId])
+        if(target)await tx.run('UPDATE progress SET completed=?,updated_at=? WHERE user_id=? AND lesson_id=?',[Math.max(Number(target.completed)||0,Number(source.completed)||0),String(target.updated_at)>String(source.updated_at)?target.updated_at:source.updated_at,source.user_id,targetId])
+        else await tx.run('INSERT INTO progress(user_id,lesson_id,completed,updated_at) VALUES(?,?,?,?)',[source.user_id,targetId,source.completed,source.updated_at])
+      }
+      await tx.run('DELETE FROM progress WHERE lesson_id=?',[duplicate.id])
+      for(const source of await tx.all('SELECT * FROM lesson_views WHERE lesson_id=?',[duplicate.id])){
+        const target=await tx.get('SELECT * FROM lesson_views WHERE user_id=? AND lesson_id=?',[source.user_id,targetId])
+        if(target)await tx.run('UPDATE lesson_views SET first_viewed_at=?,last_viewed_at=?,opens=? WHERE user_id=? AND lesson_id=?',[String(target.first_viewed_at)<String(source.first_viewed_at)?target.first_viewed_at:source.first_viewed_at,String(target.last_viewed_at)>String(source.last_viewed_at)?target.last_viewed_at:source.last_viewed_at,(Number(target.opens)||0)+(Number(source.opens)||0),source.user_id,targetId])
+        else await tx.run('INSERT INTO lesson_views(user_id,lesson_id,first_viewed_at,last_viewed_at,opens) VALUES(?,?,?,?,?)',[source.user_id,targetId,source.first_viewed_at,source.last_viewed_at,source.opens])
+      }
+      await tx.run('DELETE FROM lesson_views WHERE lesson_id=?',[duplicate.id])
+      await tx.run('UPDATE exam_attempts SET lesson_id=? WHERE lesson_id=?',[targetId,duplicate.id])
+      await tx.run('DELETE FROM lessons WHERE id=?',[duplicate.id])
+    }
+    await tx.run('INSERT INTO curriculum_migrations(version) VALUES(?)',['security-foundations-deduplicated-v4'])
+  })
+}
+if (!await db.get('SELECT version FROM curriculum_migrations WHERE version=?',['lesson-government-wording-v6'])) {
+  await db.transaction(async tx=>{
+    for(const [index,course] of securityFoundationCourses.entries()){
+      const existing=await tx.get('SELECT id FROM lessons WHERE title=? OR title=? OR title=? ORDER BY id LIMIT 1',[course.title,course.legacyTitle||course.title,index===0?combinedSecurityCourseTitle:course.title])
+      if(!existing)continue
+      const values=[course.title,course.description,course.duration,course.level,course.category,course.accent,JSON.stringify(course.content),JSON.stringify(course.cases),JSON.stringify(course.quiz),course.image_url,JSON.stringify(course.objectives),JSON.stringify(course.summary),existing.id]
+      await tx.run("UPDATE lessons SET title=?,description=?,duration=?,level=?,category=?,video_url='',accent=?,content_json=?,cases_json=?,quiz_json=?,image_url=?,objectives_json=?,summary_json=? WHERE id=?",values)
+    }
+    for(const course of plainLessons){
+      await tx.run('UPDATE lessons SET title=?,description=?,category=?,content_json=?,cases_json=?,quiz_json=?,objectives_json=?,summary_json=? WHERE id=?',[course.title,course.description,course.category,JSON.stringify(course.content),JSON.stringify(course.cases),JSON.stringify(course.quiz),JSON.stringify(course.objectives),JSON.stringify(course.summary),course.id])
+    }
+    for(const {targetId,course} of consolidatedSecurityCourses){
+      const values=[course.title,course.description,course.duration,course.level,course.category,course.accent,JSON.stringify(course.content),JSON.stringify(course.cases),JSON.stringify(course.quiz),course.image_url,JSON.stringify(course.objectives),JSON.stringify(course.summary),targetId]
+      await tx.run("UPDATE lessons SET title=?,description=?,duration=?,level=?,category=?,video_url='',accent=?,content_json=?,cases_json=?,quiz_json=?,image_url=?,objectives_json=?,summary_json=? WHERE id=?",values)
+    }
+    await tx.run('INSERT INTO curriculum_migrations(version) VALUES(?)',['lesson-government-wording-v6'])
+  })
+}
+for(const [table,columns] of Object.entries({
+  login_events:{ip_address:'TEXT',device_id:'TEXT',user_agent:'TEXT'},
+  exam_attempts:{ip_address:'TEXT',device_id:'TEXT'}
+})){
+  if(db.dialect==='postgres')for(const [column,type] of Object.entries(columns))await db.exec(`ALTER TABLE ${table} ADD COLUMN IF NOT EXISTS ${column} ${type}`)
+  else{
+    const existing=(await db.all(`PRAGMA table_info(${table})`)).map(column=>column.name)
+    for(const [column,type] of Object.entries(columns))if(!existing.includes(column))await db.exec(`ALTER TABLE ${table} ADD COLUMN ${column} ${type}`)
+  }
+}
+await ensureCyberIntroCourse(db)
+await installRevisedPresentations(db)
 await installNotifications(app, db, auth)
 await installNews(app, db, auth, adminOnly)
 app.post('/api/auth/password',auth,async(req,res)=>{
@@ -357,9 +511,9 @@ app.patch('/api/auth/profile',auth,async(req,res)=>{
   const email=String(req.body?.email||'').trim().toLowerCase()
   const surname=String(req.body?.surname||'').trim()
   if(!name||!email||name.length>120||surname.length>120||email.length>160||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
-    return res.status(400).json({message:'Нэр болон зөв и-мэйл хаяг оруулна уу.'})
+    return res.status(400).json({message:'Нэр болон зөв цахим шуудан хаяг оруулна уу.'})
   const duplicate=await db.get('SELECT id FROM users WHERE id<>? AND (lower(username)=lower(?) OR lower(email)=lower(?))', [req.user.id,email,email])
-  if(duplicate) return res.status(409).json({message:'И-мэйл өөр хэрэглэгч дээр бүртгэлтэй байна.'})
+  if(duplicate) return res.status(409).json({message:'Цахим шуудан өөр хэрэглэгч дээр бүртгэлтэй байна.'})
   const result=await db.run('UPDATE users SET name=?,surname=?,username=?,email=? WHERE id=?', [name,surname,email,email,req.user.id])
   if(!result.changes) return res.status(404).json({message:'Хэрэглэгч олдсонгүй.'})
   const user=await db.get('SELECT id,name,email,username,role,session_version,surname,department,position,phone,must_change_password FROM users WHERE id=?', [req.user.id])
@@ -392,6 +546,7 @@ app.get('/api/admin/users/:id/details',auth,adminOnly,async(req,res)=>{
   const account=await db.get('SELECT id,name,surname,username,email,role,created_at,department,position,phone FROM users WHERE id=?',[req.params.id])
   if(!account)return res.status(404).json({message:'Хэрэглэгч олдсонгүй.'})
   const login=await db.get('SELECT max(created_at) last_login,count(*) login_count FROM login_events WHERE user_id=?',[account.id])
+  const lastConnection=await db.get('SELECT ip_address,device_id,user_agent FROM login_events WHERE user_id=? ORDER BY id DESC LIMIT 1',[account.id])
   const lastLesson=await db.get(`SELECT l.title,v.last_viewed_at FROM lesson_views v JOIN lessons l ON l.id=v.lesson_id
     WHERE v.user_id=? ORDER BY v.last_viewed_at DESC LIMIT 1`,[account.id])
   const courses=await db.all(`SELECT l.id,l.title,
@@ -402,27 +557,31 @@ app.get('/api/admin/users/:id/details',auth,adminOnly,async(req,res)=>{
     (SELECT max(score) FROM exam_attempts WHERE user_id=? AND lesson_id=l.id) best_score,
     (SELECT count(*) FROM progress WHERE user_id=? AND lesson_id=l.id AND completed=1) completed
     FROM lessons l ORDER BY l.id`,[account.id,account.id,account.id,account.id,account.id,account.id])
-  const normalized=courses.map(course=>({...course,opens:Number(course.opens)||0,attempts:Number(course.attempts)||0,completed:Number(course.completed)>0}))
+  const normalized=sortLessons(courses).map(course=>({...course,opens:Number(course.opens)||0,attempts:Number(course.attempts)||0,completed:Number(course.completed)>0}))
   const scores=normalized.filter(course=>course.last_score!==null).map(course=>Number(course.last_score))
-  res.json({user:account,last_login:login?.last_login||null,login_count:Number(login?.login_count)||0,
+  res.json({user:account,last_login:login?.last_login||null,login_count:Number(login?.login_count)||0,last_ip:lastConnection?.ip_address||null,last_device_id:lastConnection?.device_id||null,last_user_agent:lastConnection?.user_agent||null,
     last_lesson:lastLesson||null,summary:{viewed:normalized.filter(course=>course.opens>0).length,tested:normalized.filter(course=>course.attempts>0).length,
       completed:normalized.filter(course=>course.completed).length,average:scores.length?Math.round(scores.reduce((sum,score)=>sum+score,0)/scores.length):null},courses:normalized})
 })
 app.get('/api/lessons', auth, async (req, res) => {
-  const rows = await db.all(`SELECT l.*, COALESCE(p.completed, 0) completed, (SELECT score FROM exam_attempts WHERE user_id=? AND lesson_id=l.id ORDER BY id DESC LIMIT 1) last_score, (SELECT count(*) FROM exam_attempts WHERE user_id=? AND lesson_id=l.id) attempts FROM lessons l LEFT JOIN progress p ON p.lesson_id=l.id AND p.user_id=? ORDER BY l.id`, [req.user.id, req.user.id, req.user.id])
+  const rows = sortLessons(await db.all(`SELECT l.*, COALESCE(p.completed, 0) completed, (SELECT score FROM exam_attempts WHERE user_id=? AND lesson_id=l.id ORDER BY id DESC LIMIT 1) last_score, (SELECT count(*) FROM exam_attempts WHERE user_id=? AND lesson_id=l.id) attempts FROM lessons l LEFT JOIN progress p ON p.lesson_id=l.id AND p.user_id=? WHERE COALESCE(l.archived,0)=0 ORDER BY l.id`, [req.user.id, req.user.id, req.user.id]))
   res.json(rows.map(row=>{const lesson=lessonPayload(row);const {quiz_json,content_json,cases_json,objectives_json,summary_json,...safe}=lesson;return {...safe,quiz:lesson.quiz.map(({question,options})=>({question,options}))}}))
 })
 
 app.post('/api/lessons/:id/progress', auth, async (req, res) => {
-  const lesson = await db.get('SELECT quiz_json FROM lessons WHERE id=?', [req.params.id])
+  const lesson = await db.get('SELECT quiz_json FROM lessons WHERE id=? AND COALESCE(archived,0)=0', [req.params.id])
   if (!lesson) return res.status(404).json({ message: 'Хичээл олдсонгүй.' })
+  if (req.body?.integrity_failure === true) {
+    await db.run('INSERT INTO exam_attempts (user_id, lesson_id, score, passed, ip_address, device_id) VALUES (?, ?, 0, 0, ?, ?)', [req.user.id, req.params.id,clientIp(req),clientDeviceId(req)])
+    return res.json({score:0,completed:false,review:[]})
+  }
   const parsed = parseJson(lesson.quiz_json, [])
   const quiz = Array.isArray(parsed) ? parsed : [parsed]
   const answers = req.body?.answers
   if (!quiz.length || !Array.isArray(answers) || answers.length !== quiz.length || answers.some((a,i) => !Number.isInteger(a) || a < 0 || a >= quiz[i].options.length)) return res.status(400).json({message:'Бүх асуултад хариулна уу.'})
   const score = Math.round(quiz.filter((q,i)=>q.answer===answers[i]).length / quiz.length * 100)
   const completed = score >= 50
-  await db.run('INSERT INTO exam_attempts (user_id, lesson_id, score, passed) VALUES (?, ?, ?, ?)', [req.user.id, req.params.id, score, completed ? 1 : 0])
+  await db.run('INSERT INTO exam_attempts (user_id, lesson_id, score, passed, ip_address, device_id) VALUES (?, ?, ?, ?, ?, ?)', [req.user.id, req.params.id, score, completed ? 1 : 0,clientIp(req),clientDeviceId(req)])
   if (completed) await db.run(`INSERT INTO progress (user_id, lesson_id, completed) VALUES (?, ?, 1) ON CONFLICT(user_id, lesson_id) DO UPDATE SET completed=1, updated_at=CURRENT_TIMESTAMP`, [req.user.id, req.params.id])
   res.json({ score, completed, review:quiz.map(q=>({answer:q.answer,explain:q.explain})) })
 })
@@ -431,10 +590,10 @@ app.get('/api/admin/overview', auth, adminOnly, async (req, res) => {
   const users = await db.all("SELECT id,name,username,email,role,created_at,surname,department,position,phone,must_change_password FROM users ORDER BY created_at DESC")
   const stats = {
     users: Number((await db.get("SELECT count(*) count FROM users WHERE role='student'")).count),
-    lessons: Number((await db.get('SELECT count(*) count FROM lessons')).count),
-    completions: Number((await db.get('SELECT count(*) count FROM progress WHERE completed=1')).count)
+    lessons: Number((await db.get('SELECT count(*) count FROM lessons WHERE COALESCE(archived,0)=0')).count),
+    completions: Number((await db.get('SELECT count(*) count FROM progress p JOIN lessons l ON l.id=p.lesson_id WHERE p.completed=1 AND COALESCE(l.archived,0)=0')).count)
   }
-  const lessons = await db.all('SELECT * FROM lessons ORDER BY id')
+  const lessons = sortLessons(await db.all('SELECT * FROM lessons ORDER BY id'))
   res.json({ stats, users, lessons: lessons.map(lessonPayload) })
 })
 
@@ -450,6 +609,17 @@ app.post('/api/admin/lessons', auth, adminOnly, async (req, res) => {
   } catch (error) {
     res.status(400).json({ message: error.message })
   }
+})
+
+app.patch('/api/admin/lessons/:id/presentation', auth, adminOnly, async (req,res)=>{
+  try {
+    const row=await db.get('SELECT title,description,content_json,quiz_json FROM lessons WHERE id=?',[req.params.id])
+    if(!row)return res.status(404).json({message:'Хичээл олдсонгүй.'})
+    if(Number(req.params.id)!==20&&!revisedPresentationCatalog.some(c=>c.id===Number(req.params.id)))return res.status(400).json({message:'HTML слайд олдсонгүй.'})
+    const data=presentationChanges(row,req.body)
+    await db.run('UPDATE lessons SET title=?,description=?,content_json=?,quiz_json=? WHERE id=?',[data.title,data.description,data.content_json,data.quiz_json,req.params.id])
+    res.json({ok:true})
+  } catch(error){res.status(400).json({message:error.message})}
 })
 
 app.put('/api/admin/lessons/:id', auth, adminOnly, async (req, res) => {
@@ -469,14 +639,19 @@ app.put('/api/admin/lessons/:id', auth, adminOnly, async (req, res) => {
 
 app.delete('/api/admin/lessons/:id', auth, adminOnly, async (req, res) => {
   const lesson=await db.get('SELECT title FROM lessons WHERE id=?',[req.params.id])
-  await db.transaction(async (tx) => {
-    await tx.run('DELETE FROM exam_attempts WHERE lesson_id=?', [req.params.id])
-    await tx.run('DELETE FROM lesson_views WHERE lesson_id=?', [req.params.id])
-    await tx.run('DELETE FROM progress WHERE lesson_id=?', [req.params.id])
-    await tx.run('DELETE FROM lessons WHERE id=?', [req.params.id])
-  })
-  if(lesson)await createNotification(db,{type:'lesson_deleted',title:'Хичээл хасагдлаа',message:lesson.title,targetUrl:'#lessons'})
-  res.json({ ok: true })
+  if(!lesson)return res.status(404).json({message:'Хичээл олдсонгүй.'})
+  await db.run('UPDATE lessons SET archived=1,archived_at=CURRENT_TIMESTAMP WHERE id=?',[req.params.id])
+  await createNotification(db,{type:'lesson_archived',title:'Хичээл архивлагдлаа',message:lesson.title,targetUrl:'#lessons'})
+  res.json({ok:true,archived:true})
+})
+
+app.patch('/api/admin/lessons/:id/archive',auth,adminOnly,async(req,res)=>{
+  const archived=req.body?.archived!==false
+  const lesson=await db.get('SELECT title FROM lessons WHERE id=?',[req.params.id])
+  if(!lesson)return res.status(404).json({message:'Хичээл олдсонгүй.'})
+  await db.run(`UPDATE lessons SET archived=?,archived_at=${archived?'CURRENT_TIMESTAMP':'NULL'} WHERE id=?`,[archived?1:0,req.params.id])
+  await createNotification(db,{type:archived?'lesson_archived':'lesson_restored',title:archived?'Хичээл архивлагдлаа':'Хичээл сэргээгдлээ',message:lesson.title,targetUrl:'#lessons'})
+  res.json({ok:true,archived})
 })
 
 app.patch('/api/admin/users/:id/role', auth, adminOnly, async (req, res) => {
@@ -497,15 +672,15 @@ app.post('/api/admin/users', auth, adminOnly, async (req, res) => {
   const username=String(email||'').trim().toLowerCase()
   const policyError=passwordError(password)
   if (!name?.trim() || !email?.trim() || name.trim().length>120||email.trim().length>160||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())||policyError)
-    return res.status(400).json({ message: policyError||'Нэр болон зөв и-мэйл хаяг оруулна уу.' })
+    return res.status(400).json({ message: policyError||'Нэр болон зөв цахим шуудан хаяг оруулна уу.' })
   try {
-    if(await db.get('SELECT id FROM users WHERE lower(username)=lower(?) OR lower(email)=lower(?)',[username.trim(),email.trim()]))return res.status(409).json({message:'Username эсвэл и-мэйл бүртгэлтэй байна.'})
+    if(await db.get('SELECT id FROM users WHERE lower(username)=lower(?) OR lower(email)=lower(?)',[username.trim(),email.trim()]))return res.status(409).json({message:'Нэвтрэх нэр эсвэл цахим шуудангийн хаяг бүртгэлтэй байна.'})
     const result = await db.run('INSERT INTO users (name,surname,department,position,phone,username,email,password_hash,role) VALUES (?,?,?,?,?,?,?,?,?) RETURNING id', [
       name.trim(),String(surname).trim(),String(department).trim(),String(position).trim(),String(phone).trim(),username,username,await bcrypt.hash(password,12),role==='admin'?'admin':'student'
     ])
     res.json({ id:Number(result.lastInsertRowid) })
   } catch {
-    res.status(409).json({ message: 'Username эсвэл и-мэйл бүртгэлтэй байна.' })
+    res.status(409).json({ message: 'Нэвтрэх нэр эсвэл цахим шуудангийн хаяг бүртгэлтэй байна.' })
   }
 })
 
@@ -529,4 +704,11 @@ if (process.env.NODE_ENV === 'production') {
   })
 }
 
-app.listen(PORT, () => console.log(`SecureLab API: http://localhost:${PORT}`))
+const server = app.listen(PORT, () => console.log(`SecureLab API: http://localhost:${PORT}`))
+
+// Node runs as PID 1 in the container, where SIGTERM is ignored unless handled.
+for (const signal of ['SIGTERM','SIGINT']) process.once(signal, () => {
+  setTimeout(() => process.exit(0), 8000).unref()
+  server.close(async () => { await db.close(); process.exit(0) })
+  server.closeIdleConnections()
+})

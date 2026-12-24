@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="mn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>06. Нийтийн утасгүй сүлжээ ба мэдээлэл дундаас нь сонсох халдлага — сургалт</title>
+<link rel="stylesheet" href="/presentations/revised-20261201/assets/fdd672e67e867870e92c.css"></head>
+<body data-lesson-id="3">
+<div id="stage">
+ <div id="bgfx"></div>
+ <canvas id="gl"></canvas>
+ <div id="shade"></div>
+<section class="slide cov" data-type="cover" data-lvl="АНХАН ШАТ" data-wide="1">
+ <div class="col" style="top:176px;width:920px">
+  <div class="kick rv" style="--i:0">Хичээл 06 · Интернэт холболт</div>
+  <h1 class="h1x rv" style="--i:1;--h1:60px">Нийтийн утасгүй сүлжээ ба мэдээлэл дундаас нь <span class="g">сонсох халдлага</span></h1>
+  <p class="lead rv" style="--i:2;max-width:800px">Хуурамч эсвэл хамгаалалтгүй утасгүй сүлжээ ашиглан дамжиж буй мэдээллийг харах, өөрчлөх эрсдэл болон аюулгүй холболтын дадлыг ойлгоно.</p>
+  <div class="chips rv" style="--i:3"><span class="chip"><i data-ic="school"></i>Анхан</span><span class="chip"><i data-ic="clock"></i>25–30 мин</span><span class="chip"><i data-ic="layers"></i>6 сэдэв · 5 дадлага · 4 асуулт</span></div>
+  <div class="start rv" style="--i:4"><span class="key">→</span><span class="key">Space</span> дараах <span style="width:18px"></span><span class="key">←</span> өмнөх <span style="width:18px"></span><span class="key">F</span> бүтэн дэлгэц</div>
+ </div>
+</section>
+
+<section class="slide" data-type="goals" data-lvl="ЗОРИЛГО">
+ <div class="col">
+  <div class="kick rv" style="--i:0">Зорилго</div>
+  <h2 class="rv" style="--i:1">Энэ хичээлийн <span class="g">дараа та</span></h2>
+  <div class="goals rv" style="--i:2"><div class="gl" data-i data-k="g0"><span class="n">01</span><p>Танихгүй сүлжээнд холбогдохоос өмнө шалгах зүйлсийг мэдэх.</p></div><div class="gl" data-i data-k="g1"><span class="n">02</span><p>Холболтын анхааруулгыг үл тоомсорлохгүй байх.</p></div><div class="gl" data-i data-k="g2"><span class="n">03</span><p>Нийтийн сүлжээнд хийхээс зайлсхийх ажлуудыг ялгах.</p></div></div>
+  <div class="tip2 rv mt2" style="--i:3"><i data-ic="hand"></i>Карт эсвэл 3D дугаар дээр дарж тодруулаарай</div>
+ </div>
+</section>
+
+<section class="slide" data-type="theory" data-lvl="ОНОЛ" data-steps="4">
+ <div class="col">
+  <div class="kick rv" style="--i:0">Онол · 01 / 06</div>
+  <h2 class="h2x rv" style="--i:1;--h2:48px">Нийтийн сүлжээнд яагаад болгоомжлох вэ?</h2>
+  <div class="pts rv" style="--i:2"><div class="pt" data-i data-k="p0"><span class="pn">01</span><p>Кафе, буудал, нисэх буудлын Wi-Fi-д олон хүн зэрэг холбогддог. Тэр сүлжээг хэн ажиллуулж байгааг та үргэлж мэдэх боломжгүй.</p></div><div class="pt" data-i data-k="p1"><span class="pn">02</span><p>Жинхэнэ сүлжээтэй төстэй нэртэй хуурамч сүлжээ байж болно.</p></div><div class="pt" data-i data-k="p2"><span class="pn">03</span><p>Ажлын нууц мэдээлэлтэй ажиллах бол байгууллагын зөвшөөрсөн холболтыг ашиглана.</p></div></div>
+  <div class="proc rv" style="--i:3"><h4><i data-ic="list"></i>Халдлага хэрхэн явагддаг вэ?</h4><div class="ps" data-step="0"><span class="d">01</span><span>Хэрэглэгч хуурамч эсвэл хамгаалалтгүй сүлжээнд холбогдоно</span></div><div class="ps" data-step="1"><span class="d">02</span><span>Мэдээлэл халдагчийн төхөөрөмжөөр дамжина</span></div><div class="ps" data-step="2"><span class="d">03</span><span>Халдагч унших эсвэл өөрчлөхийг оролдоно</span></div><div class="ps" data-step="3"><span class="d">04</span><span>Хуурамч мэдээлэл очих эсвэл нэвтрэх мэдээлэл алдагдана</span></div><span class="hint">→ / Space — дараагийн алхам</span></div>
+ </div>
+ 
+</section>
+
+<section class="slide" data-type="theory" data-lvl="ОНОЛ">
+ <div class="col">
+  <div class="kick rv" style="--i:0">Онол · 02 / 06</div>
+  <h2 class="h2x rv" style="--i:1;--h2:60px">Холбогдох сүлжээгээ лавлах</h2>
+  <div class="pts rv" style="--i:2"><div class="pt" data-i data-k="p0"><span class="pn">01</span><p>Сүлжээний зөв нэрийг үйлчилгээний ажилтнаас асууна.</p></div><div class="pt" data-i data-k="p1"><span class="pn">02</span><p>Дохио хүчтэй эсвэл нэр нь танил байлаа гээд шууд холбогдохгүй.</p></div><div class="pt" data-i data-k="p2"><span class="pn">03</span><p>Эргэлзвэл өөрийн утасны интернэтийг ашиглана. Утсаараа сүлжээ хуваалцахдаа нууц үгтэй байлгана.</p></div></div>
+  <div class="tip2 rv mt2" style="--i:3"><i data-ic="hand"></i>Карт эсвэл 3D дугаар дээр дарж тодруулаарай</div>
+ </div>
+ 
+</section>
+
+<section class="slide" data-type="theory" data-lvl="ОНОЛ">
+ <div class="col">
+  <div class="kick rv" style="--i:0">Онол · 03 / 06</div>
+  <h2 class="h2x rv" style="--i:1;--h2:54px">Холболтын анхааруулга гарвал зогсох</h2>
+  <div class="pts rv" style="--i:2"><div class="pt" data-i data-k="p0"><span class="pn">01</span><p>Цахим хуудас нээхэд “Холболт аюулгүй биш” гэсэн анхааруулга гарвал үргэлжлүүлж нэвтрэхгүй.</p></div><div class="pt" data-i data-k="p1"><span class="pn">02</span><p>Цахим хуудасын хаяг зөв эсэхийг шалгаж, итгэлтэй өөр сүлжээгээр орж үзнэ.</p></div><div class="pt" data-i data-k="p2"><span class="pn">03</span><p>HTTPS нь мэдээлэл дамжих холболтыг хамгаалдаг. Гэхдээ цахим хуудас өөрөө хуурамч байж болох тул хаягийг бас шалгана.</p></div></div>
+  <div class="tip2 rv mt2" style="--i:3"><i data-ic="hand"></i>Карт эсвэл 3D дугаар дээр дарж тодруулаарай</div>
+ </div>
+ 
+</section>
+
+<section class="slide" data-type="theory" data-lvl="ОНОЛ">
+ <div class="col">
+  <div class="kick rv" style="--i:0">Онол · 04 / 06</div>
+  <h2 class="h2x rv" style="--i:1;--h2:54px">Ажлын хамгаалалттай холболт</h2>
+  <div class="pts rv" style="--i:2"><div class="pt" data-i data-k="p0"><span class="pn">01</span><p>Зарим байгууллага ажлын системд VPN гэдэг хамгаалалттай холболтоор орохыг шаарддаг.</p></div><div class="pt" data-i data-k="p1"><span class="pn">02</span><p>Байгууллагын өгсөн програм, зааврыг ашиглана. Танихгүй үнэгүй програмыг дур мэдэн суулгахгүй.</p></div><div class="pt" data-i data-k="p2"><span class="pn">03</span><p>VPN ашигласан ч хуурамч цахим хуудсанд өөрөө оруулсан нууц үг хамгаалагдахгүй.</p></div></div>
+  <div class="tip2 rv mt2" style="--i:3"><i data-ic="hand"></i>Карт эсвэл 3D дугаар дээр дарж тодруулаарай</div>
+ </div>
+ 
+</section>
+
+<section class="slide" data-type="theory" data-lvl="ОНОЛ">
+ <div class="col">
+  <div class="kick rv" style="--i:0">Онол · 05 / 06</div>
+  <h2 class="h2x rv" style="--i:1;--h2:60px">Ямар ажлыг хойшлуулах вэ?</h2>
+  <div class="pts rv" style="--i:2"><div class="pt" data-i data-k="p0"><span class="pn">01</span><p>Нийтийн сүлжээнд санхүүгийн чухал гүйлгээ, нууц баримттай ажлыг боломжтой бол хийхгүй.</p></div><div class="pt" data-i data-k="p1"><span class="pn">02</span><p>Ажлын файл хуваалцах тохиргоог байгууллагын зааврын дагуу хязгаарлана.</p></div><div class="pt" data-i data-k="p2"><span class="pn">03</span><p>Компьютерийн хамгаалалтыг интернэт оруулахын тулд унтраахгүй. Ойлгомжгүй тохиргоог хариуцсан ажилтнаас асууна.</p></div></div>
+  <div class="tip2 rv mt2" style="--i:3"><i data-ic="hand"></i>Карт эсвэл 3D дугаар дээр дарж тодруулаарай</div>
+ </div>
+ 
+</section>
+
+<section class="slide" data-type="theory" data-lvl="ОНОЛ">
+ <div class="col">
+  <div class="kick rv" style="--i:0">Онол · 06 / 06</div>
+  <h2 class="h2x rv" style="--i:1;--h2:54px">Ашиглаж дуусаад холболтоо салгах</h2>
+  <div class="pts rv" style="--i:2"><div class="pt" data-i data-k="p0"><span class="pn">01</span><p>Wi-Fi тохиргооноос ашигласан нийтийн сүлжээг мартуулах буюу хадгалсан жагсаалтаас хасна.</p></div><div class="pt" data-i data-k="p1"><span class="pn">02</span><p>Нийтийн сүлжээнд автоматаар холбогдох тохиргоог унтраана.</p></div><div class="pt" data-i data-k="p2"><span class="pn">03</span><p>Хэрэглээгүй файл хуваалцах болон утасны интернэт хуваалцах үйлдлээ хаана.</p></div></div>
+  <div class="tip2 rv mt2" style="--i:3"><i data-ic="hand"></i>Карт эсвэл 3D дугаар дээр дарж тодруулаарай</div>
+ </div>
+ 
+</section>
+
+<section class="slide" data-type="case" data-lvl="ДАДЛАГА" data-mid="1" data-steps="2">
+ <div class="col">
+  <div class="kick rv" style="--i:0">Бодит жишээ ба дадлага · 1 / 5</div>
+  <h2 class="h2x rv" style="--i:1;--h2:54px">Холбогдох сүлжээгээ лавлах</h2>
+  <div class="case rv" style="--i:2"><div class="bar2"><i></i><i></i><i></i><span>ТОХИОЛДОЛ 01</span><em>● Анхаар</em></div><div class="bd"><p>Кафед ижил төстэй нэртэй хоёр Wi-Fi харагдлаа. Нэг нь нууц үггүй, илүү хүчтэй дохиотой байна.</p><p class=q>Та энэ үед юу хийх вэ?</p></div></div>
+  <div class="note c tsk rv" style="--i:3"><i data-ic="target"></i><div><b class="lb">ДААЛГАВАР</b>Эхлээд өөрийн хийх алхмыг бодоод, дараа нь тайлбартай харьцуулаарай.</div></div>
+  <div class="rvl rv" style="--i:4"><button class="rbtn2"><i data-ic="eye"></i><span>Тайлбарыг харах</span></button><span class="hint">эсвэл → дар</span></div>
+  <div class="ans"><div><div class="note"><i data-ic="shieldok"></i><div><b class="lb">ТАЙЛБАР · ЗӨВ ҮЙЛДЭЛ</b>Аль нь зөв болохыг кафены ажилтнаас лавлана уу.</div></div></div></div>
+ </div>
+</section>
+
+<section class="slide" data-type="case" data-lvl="ДАДЛАГА" data-mid="1" data-steps="2">
+ <div class="col">
+  <div class="kick rv" style="--i:0">Бодит жишээ ба дадлага · 2 / 5</div>
+  <h2 class="h2x rv" style="--i:1;--h2:54px">Холболтын анхааруулга гарвал зогсох</h2>
+  <div class="case rv" style="--i:2"><div class="bar2"><i></i><i></i><i></i><span>ТОХИОЛДОЛ 02</span><em>● Анхаар</em></div><div class="bd"><p>Буудлын сүлжээнээс ажлын цахим шууданээ нээхэд аюулгүй холболтын анхааруулга гарлаа.</p><p class=q>Та энэ үед юу хийх вэ?</p></div></div>
+  <div class="note c tsk rv" style="--i:3"><i data-ic="target"></i><div><b class="lb">ДААЛГАВАР</b>Эхлээд өөрийн хийх алхмыг бодоод, дараа нь тайлбартай харьцуулаарай.</div></div>
+  <div class="rvl rv" style="--i:4"><button class="rbtn2"><i data-ic="eye"></i><span>Тайлбарыг харах</span></button><span class="hint">эсвэл → дар</span></div>
+  <div class="ans"><div><div class="note"><i data-ic="shieldok"></i><div><b class="lb">ТАЙЛБАР · ЗӨВ ҮЙЛДЭЛ</b>Анхааруулгыг алгасахгүйгээр нэвтрэхээ зогсоож, хариуцсан ажилтнаас зөвлөгөө авна уу.</div></div></div></div>
+ </div>
+</section>
+
+<section class="slide" data-type="case" data-lvl="ДАДЛАГА" data-mid="1" data-steps="2">
+ <div class="col">
+  <div class="kick rv" style="--i:0">Бодит жишээ ба дадлага · 3 / 5</div>
+  <h2 class="h2x rv" style="--i:1;--h2:54px">Ажлын хамгаалалттай холболт</h2>
+  <div class="case rv" style="--i:2"><div class="bar2"><i></i><i></i><i></i><span>ТОХИОЛДОЛ 03</span><em>● Анхаар</em></div><div class="bd"><p>VPN асаалттай байхад зурвасээр ирсэн хуурамч нэвтрэх хуудсанд нууц үгээ бичжээ.</p><p class=q>Та энэ үед юу хийх вэ?</p></div></div>
+  <div class="note c tsk rv" style="--i:3"><i data-ic="target"></i><div><b class="lb">ДААЛГАВАР</b>Эхлээд өөрийн хийх алхмыг бодоод, дараа нь тайлбартай харьцуулаарай.</div></div>
+  <div class="rvl rv" style="--i:4"><button class="rbtn2"><i data-ic="eye"></i><span>Тайлбарыг харах</span></button><span class="hint">эсвэл → дар</span></div>
+  <div class="ans"><div><div class="note"><i data-ic="shieldok"></i><div><b class="lb">ТАЙЛБАР · ЗӨВ ҮЙЛДЭЛ</b>VPN таны өмнөөс цахим хуудсыг шалгахгүй гэдгийг санаж, албан ёсны хаягаар дахин шалгана уу.</div></div></div></div>
+ </div>
+</section>
+
+<section class="slide" data-type="case" data-lvl="ДАДЛАГА" data-mid="1" data-steps="2">
+ <div class="col">
+  <div class="kick rv" style="--i:0">Бодит жишээ ба дадлага · 4 / 5</div>
+  <h2 class="h2x rv" style="--i:1;--h2:54px">Ямар ажлыг хойшлуулах вэ?</h2>
+  <div class="case rv" style="--i:2"><div class="bar2"><i></i><i></i><i></i><span>ТОХИОЛДОЛ 04</span><em>● Анхаар</em></div><div class="bd"><p>Нисэх буудалд хүлээж байхдаа ажилтнуудын цалингийн файлыг татах шаардлага гарлаа.</p><p class=q>Та энэ үед юу хийх вэ?</p></div></div>
+  <div class="note c tsk rv" style="--i:3"><i data-ic="target"></i><div><b class="lb">ДААЛГАВАР</b>Эхлээд өөрийн хийх алхмыг бодоод, дараа нь тайлбартай харьцуулаарай.</div></div>
+  <div class="rvl rv" style="--i:4"><button class="rbtn2"><i data-ic="eye"></i><span>Тайлбарыг харах</span></button><span class="hint">эсвэл → дар</span></div>
+  <div class="ans"><div><div class="note"><i data-ic="shieldok"></i><div><b class="lb">ТАЙЛБАР · ЗӨВ ҮЙЛДЭЛ</b>Байгууллагын зөвшөөрсөн холболт ашиглах эсвэл найдвартай холболттой болох хүртэл ажлыг хойшлуулна уу.</div></div></div></div>
+ </div>
+</section>
+
+<section class="slide" data-type="case" data-lvl="ДАДЛАГА" data-mid="1" data-steps="2">
+ <div class="col">
+  <div class="kick rv" style="--i:0">Бодит жишээ ба дадлага · 5 / 5</div>
+  <h2 class="h2x rv" style="--i:1;--h2:54px">Ашиглаж дуусаад холболтоо салгах</h2>
+  <div class="case rv" style="--i:2"><div class="bar2"><i></i><i></i><i></i><span>ТОХИОЛДОЛ 05</span><em>● Анхаар</em></div><div class="bd"><p>Өмнө орсон газрын Wi-Fi таныг ойртоход автоматаар холбогдож байна.</p><p class=q>Та энэ үед юу хийх вэ?</p></div></div>
+  <div class="note c tsk rv" style="--i:3"><i data-ic="target"></i><div><b class="lb">ДААЛГАВАР</b>Эхлээд өөрийн хийх алхмыг бодоод, дараа нь тайлбартай харьцуулаарай.</div></div>
+  <div class="rvl rv" style="--i:4"><button class="rbtn2"><i data-ic="eye"></i><span>Тайлбарыг харах</span></button><span class="hint">эсвэл → дар</span></div>
+  <div class="ans"><div><div class="note"><i data-ic="shieldok"></i><div><b class="lb">ТАЙЛБАР · ЗӨВ ҮЙЛДЭЛ</b>Тухайн сүлжээг хадгалсан жагсаалтаас хасаад автомат холболтыг шалгана уу.</div></div></div></div>
+ </div>
+</section>
+
+<section class="slide sumx" data-type="summary" data-lvl="ГОЛ САНАА">
+ <div class="col">
+  <div class="kick rv" style="--i:0">Гол санаа</div>
+  <h2 class="rv" style="--i:1">Санаж <span class="gm">явах зүйлс</span></h2>
+  <div class="chk rv" style="--i:2"><div class="ck" data-i><div class="bx"><i data-ic="check"></i></div><b>Сүлжээний нэр, хүчтэй дохио нь найдвартайг батлахгүй.</b></div><div class="ck" data-i><div class="bx"><i data-ic="check"></i></div><b>Боломжтой бол өөрийн гар утасны интернэтийг ашиглана.</b></div><div class="ck" data-i><div class="bx"><i data-ic="check"></i></div><b>Холболтын анхааруулга гарвал нууц үг оруулахгүй.</b></div><div class="ck" data-i><div class="bx"><i data-ic="check"></i></div><b>Ашиглаж дуусаад нийтийн сүлжээнд автоматаар холбогдохыг унтраана.</b></div></div>
+  <div class="ckc rv" style="--i:3"><b class="ckn">0</b>/ 4 тэмдэглэсэн · мөр бүр дээр дарж ойлгосноо тэмдэглээрэй</div>
+ </div>
+</section>
+
+<section class="slide" data-type="quiz" data-lvl="ШАЛГАЛТ" data-mid="1" data-steps="4">
+ <div class="col" style="top:116px">
+  <div class="kick rv" style="--i:0">Шалгалтын асуултууд</div>
+  <h2 class="rv" style="--i:1">Өөрийгөө <span class="g">шалгаарай</span></h2>
+  <div class="qhd rv" style="--i:2"><button class="qd" data-step="0">01</button><button class="qd" data-step="1">02</button><button class="qd" data-step="2">03</button><button class="qd" data-step="3">04</button><span class="qsc">ОНОО<b>0</b>/ 4</span></div>
+  <div class="qbox rv" style="--i:3"><div class="qq"><h3><small>АСУУЛТ 1 / 4</small>Wi-Fi-ийн дохио хүчтэй байвал найдвартай гэж үзэж болох уу?</h3><div class="opts"><button class="op" data-ok="0"><span class="L">A</span><span>Болно</span></button><button class="op" data-ok="1"><span class="L">B</span><span>Болохгүй, хэн ажиллуулж байгааг шалгах хэрэгтэй</span></button><button class="op" data-ok="0"><span class="L">C</span><span>Нууц үггүй бол найдвартай</span></button></div><div class="qx"><div><div class="note"><i data-ic="spark"></i><div><b class="lb">ТАЙЛБАР</b>Хуурамч сүлжээ ч хүчтэй дохиотой байж болно. Сүлжээний зөв нэрийг үйлчилгээний ажилтнаас лавлана.</div></div></div></div></div><div class="qq"><h3><small>АСУУЛТ 2 / 4</small>Цахим хуудас нээхэд аюулгүй холболтын анхааруулга гарвал яах вэ?</h3><div class="opts"><button class="op" data-ok="0"><span class="L">A</span><span>Анхааруулгыг алгасана</span></button><button class="op" data-ok="0"><span class="L">B</span><span>Нууц үгээ дахин бичнэ</span></button><button class="op" data-ok="1"><span class="L">C</span><span>Нэвтрэхээ зогсоож, хаяг болон холболтоо шалгана</span></button></div><div class="qx"><div><div class="note"><i data-ic="spark"></i><div><b class="lb">ТАЙЛБАР</b>Анхааруулга гарсан үед нууц мэдээлэл оруулахгүй. Итгэлтэй холболт ашиглаж, шаардлагатай бол тусламж авна.</div></div></div></div></div><div class="qq"><h3><small>АСУУЛТ 3 / 4</small>Ажлын VPN холболт юунаас хамгаалж чадахгүй вэ?</h3><div class="opts"><button class="op" data-ok="1"><span class="L">A</span><span>Хуурамч цахим хуудсанд өөрөө нууц үгээ оруулахаас</span></button><button class="op" data-ok="0"><span class="L">B</span><span>VPN сервер хүртэлх холболтыг хамгаалахаас</span></button><button class="op" data-ok="0"><span class="L">C</span><span>Ажлын сүлжээнд хамгаалалттай холбогдохоос</span></button></div><div class="qx"><div><div class="note"><i data-ic="spark"></i><div><b class="lb">ТАЙЛБАР</b>VPN ашигласан ч цахим хуудасны хаягийг өөрөө шалгах шаардлагатай.</div></div></div></div></div><div class="qq"><h3><small>АСУУЛТ 4 / 4</small>Нийтийн Wi-Fi ашиглаж дуусаад яах вэ?</h3><div class="opts"><button class="op" data-ok="0"><span class="L">A</span><span>Автомат холболтыг асаалттай үлдээнэ</span></button><button class="op" data-ok="1"><span class="L">B</span><span>Сүлжээг мартуулж, хэрэггүй холболтоо хаана</span></button><button class="op" data-ok="0"><span class="L">C</span><span>Компьютерийн хамгаалалтыг унтраана</span></button></div><div class="qx"><div><div class="note"><i data-ic="spark"></i><div><b class="lb">ТАЙЛБАР</b>Хадгалсан сүлжээг хасвал дараа нь таны мэдэлгүй холбогдохоос сэргийлнэ.</div></div></div></div></div></div>
+  <div class="qfin"><i data-ic="badge"></i><span></span><button class="rbtn qreset">Дахин эхлэх</button></div>
+  <div class="qkeys rv" style="--i:4"><span class="key">A</span><span class="key">B</span><span class="key">C</span> хариулах · <span class="key">→</span> дараагийн асуулт</div>
+ </div>
+</section>
+
+<section class="slide endx" data-type="end" data-lvl="ДҮГНЭЛТ" data-wide="1">
+ <div class="col" style="top:200px">
+  <div class="kick rv" style="--i:0">Хичээл 06 · дууслаа</div>
+  <h1 class="rv" style="--i:1">Баярлалаа<span class="g">!</span></h1>
+  <p class="lead rv" style="--i:2">Та «<b>Нийтийн утасгүй сүлжээ ба мэдээлэл дундаас нь сонсох халдлага</b>» хичээлийг үзэж дууслаа. Сурсан дадлаа өдөр бүр хэрэгжүүлээрэй.</p>
+  <div class="res rv" style="--i:3">
+   <div class="card"><div class="k">ШАЛГАЛТ</div><div class="v qv">—</div><div class="s qs">Шалгалтын слайд дээр хариулаарай</div></div>
+   <div class="card"><div class="k">АГУУЛГА</div><div class="v">6<small>сэдэв</small></div><div class="s">5 дадлага · 4 гол санаа</div></div>
+  </div>
+  <div class="acts rv" style="--i:4"><a class="btnx restart" data-i href="#1"><i data-ic="refresh"></i>Эхнээс нь</a><button type="button"  class="btnx" data-i data-return-course><i data-ic="grid"></i>Бүх хичээл</button><button type="button" id="lesson-exam" class="btnx pri" disabled>Шалгалт руу орох</button></div>
+ </div>
+</section>
+
+ <div id="chrome">
+  <div class="brand"><svg class="i" viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6l7-3z"/></svg>КИБЕР АЮУЛГҮЙ БАЙДАЛ <span>· ХИЧЭЭЛ <b>06</b></span></div>
+  <div class="lvl" id="lvl">СУРГАЛТ</div>
+  <div class="bar"><button type="button"  class="nb" title="Бүх хичээл" data-return-course><svg class="i" viewBox="0 0 24 24"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg></button><div class="segs" id="segs"></div><div class="num"><b id="cur">01</b> / <span id="tot">00</span></div>
+   <button class="nb" id="prev" title="Өмнөх (←)"><svg class="i" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+   <button class="nb" id="next" title="Дараах (→, Space)"><svg class="i" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+   <button class="nb" id="fs" title="Бүтэн дэлгэц (F)"><svg class="i" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>
+ </div>
+</div>
+<script src="/presentations/revised-20261201/assets/8a5f7249903b54d30f79.js"></script>
+<script src="/presentations/revised-20261201/assets/3afc21cbb24bad0d58ee.js"></script>
+<script src="/presentations/revised-20261201/assets/d1765608f2847d7f34cc.js"></script>
+<script src="/presentations/revised-20261201/assets/8aed8c31a76451c62179.js"></script>
+<script src="/presentations/revised-20261201/assets/a04c2f806155f0b0a3ef.js"></script>
+<script src="/presentations/revised-20261201/assets/07f863e46813f20db3ea.js"></script>
+<script src="/presentations/revised-20261201/assets/82ccee1ed8b08d61b5da.js"></script><script src="/presentations/direct-text-v1.js"></script><script src="/presentations/content-sync-v2.js"></script></body></html>

@@ -85,6 +85,21 @@ pg_dump "$DATABASE_URL" > securelab-backup.sql
 
 > **Нийтлэхийн өмнөх заавал шалгах зүйл:** `VITE_REQUIRE_INITIAL_PASSWORD_CHANGE`-ийг `false` болгоогүй, импортолсон хэрэглэгч бүр анхны нэвтрэлтээрээ хүчтэй шинэ нууц үг тохируулах шаардлагатай байгааг шалгана.
 
+### Coolify
+
+1. PostgreSQL database үүсгэнэ. Backup тохируулна.
+2. GitHub repository-оос Application үүсгэж, Build Pack-ийг **Dockerfile**, портыг **3001** болгоно. Host руу порт шууд нээхгүй.
+3. Environment variables (runtime) тохируулна:
+   - `DATABASE_URL` (PostgreSQL-ийн дотоод холболтын хаяг)
+   - `JWT_SECRET` (32+ тэмдэгттэй санамсаргүй утга)
+   - `ADMIN_PASSWORD` (зөвхөн анхны админ үүсгэхэд)
+   - Нууц үг сэргээх код илгээх бол: `PASSWORD_RECOVERY_ENABLED=true`, `MAIL_USERNAME`, `MAIL_FROM`, `MAIL_SOAP_URL`, `MAIL_PASSWORD` (дэлгэрэнгүй: `PASSWORD-RECOVERY.md`)
+4. Health check-ийн зам: `/api/health`.
+
+`TRUST_PROXY` нь аппын урд байгаа reverse proxy-ийн тоо. Dockerfile дээр `1` (Coolify-ийн proxy). Урд нь Cloudflare зэрэг нэмэлт proxy байвал `2` болгоно. Proxy байхгүй бол `0`. Буруу тоо өгвөл нэвтрэх оролдлогын хязгаар IP-г буруу тооцно.
+
+### Бусад орчин
+
 PostgreSQL хувилбарыг Render, Railway, Fly.io эсвэл VPS дээр deploy хийхэд тохиромжтой.
 
 Render/Railway дээр:
@@ -97,6 +112,7 @@ Render/Railway дээр:
    - `JWT_SECRET` (32+ тэмдэгт)
    - `ADMIN_PASSWORD` (анхны админ үүсгэхэд)
    - `NODE_ENV=production`
+   - `TRUST_PROXY=1`
 4. Build command:
    `npm install && npm run build`
 5. Start command:
@@ -108,7 +124,7 @@ VPS дээр:
 2. Database/user үүсгэнэ.
 3. `.env` эсвэл process manager дээр `DATABASE_URL`, 32+ тэмдэгттэй `JWT_SECRET`, анхны `ADMIN_PASSWORD` тохируулна.
 4. `npm install && npm run build && npm start`.
-5. Nginx reverse proxy ашиглаж HTTPS сертификат холбоно.
+5. Nginx reverse proxy ашиглаж HTTPS сертификат холбоно. `TRUST_PROXY=1` тохируулж, Nginx-ээс `X-Forwarded-For`, `X-Forwarded-Proto` дамжуулна.
 
 ## Админ панел
 
@@ -137,8 +153,8 @@ npm run import:staff -- server/private/staff.tsv --reset-passwords
 Хандалтын түүх шинэчлэл суулгаснаас эхэлнэ; өмнөх нэвтрэлт, үзэлтийг нөхөж тооцохгүй. Нээсэн сургалт нь уншиж дуусгасны баталгаа биш. Ерөнхий статистикт админ орохгүй. Хэрэглэгчийн дэлгэрэнгүй хэсэгт эрхээр шүүж болно. Өдрийн хандалтыг UTC өдрөөр, огноог браузерын цагийн бүсээр харуулна.
 
 - Local development-ийн анхны нэвтрэх нэр: `Galsan`
-- Local development-ийн анхны нууц үг: `Galsan0423`
+- Local development-ийн анхны нууц үг: `ADMIN_PASSWORD`-оор өгнө. Өгөөгүй бол сервер санамсаргүй нууц үг үүсгэж, терминал дээр нэг удаа харуулна.
 
-Production орчинд дээрх development нууц үгийг ашиглахгүй; `ADMIN_PASSWORD`-оор анхны утгыг өгнө. Login таван удаа дараалан буруу бол тухайн IP болон username-ийн хослол 15 минут түгжигдэнэ.
+Production орчинд `ADMIN_PASSWORD` заавал шаардлагатай. 12–72 тэмдэгттэй, том, жижиг үсэг, тоо, тусгай тэмдэгт агуулна. Энэ утгыг зөвхөн админ үүсгэхэд ашигладаг тул анхны нэвтрэлтийн дараа тохиргооноос устгаж болно. Login таван удаа дараалан буруу бол тухайн IP болон username-ийн хослол 15 минут түгжигдэнэ.
 
 Админ хэрэглэгчээр нэвтрэхэд хяналтын самбар автоматаар нээгдэнэ. Тэндээс статистик болон хэрэглэгчдийн жагсаалт харах, хичээл нэмэх/засах/устгах, хэрэглэгчийн эрх солих, сургалтын явц тэглэх, хэрэглэгч устгах боломжтой.

@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="mn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>01. Мэдээллийн аюулгүй байдал ба CIA гурвал — сургалт</title>
+<link rel="stylesheet" href="/presentations/revised-20261201/assets/fdd672e67e867870e92c.css"></head>
+<body data-lesson-id="11">
+<div id="stage">
+ <div id="bgfx"></div>
+ <canvas id="gl"></canvas>
+ <div id="shade"></div>
+<section class="slide cov" data-type="cover" data-lvl="АНХАН ШАТ" data-wide="1">
+ <div class="col" style="top:176px;width:920px">
+  <div class="kick rv" style="--i:0">Хичээл 01 · Мэдээллийн аюулгүй байдлын үндэс</div>
+  <h1 class="h1x rv" style="--i:1;--h1:68px">Мэдээллийн аюулгүй байдал ба <span class="g">CIA гурвал</span></h1>
+  <p class="lead rv" style="--i:2;max-width:800px">Мэдээлэл гэж юу болох, байгууллага яагаад хамгаалах шаардлагатай болон CIA гурвалын нууцлал, бүрэн бүтэн байдал, хүртээмжийг энгийн жишээгээр ойлгоно.</p>
+  <div class="chips rv" style="--i:3"><span class="chip"><i data-ic="school"></i>Анхан</span><span class="chip"><i data-ic="clock"></i>20–25 мин</span><span class="chip"><i data-ic="layers"></i>4 сэдэв · 2 дадлага · 4 асуулт</span></div>
+  <div class="start rv" style="--i:4"><span class="key">→</span><span class="key">Space</span> дараах <span style="width:18px"></span><span class="key">←</span> өмнөх <span style="width:18px"></span><span class="key">F</span> бүтэн дэлгэц</div>
+ </div>
+</section>
+
+<section class="slide" data-type="goals" data-lvl="ЗОРИЛГО">
+ <div class="col">
+  <div class="kick rv" style="--i:0">Зорилго</div>
+  <h2 class="rv" style="--i:1">Энэ хичээлийн <span class="g">дараа та</span></h2>
+  <div class="goals rv" style="--i:2"><div class="gl" data-i data-k="g0"><span class="n">01</span><p>Өгөгдөл ба мэдээллийн ялгааг энгийн жишээгээр тайлбарлах.</p></div><div class="gl" data-i data-k="g1"><span class="n">02</span><p>CIA гурвалын нууцлал, бүрэн бүтэн байдал, хүртээмжийг ялгах.</p></div><div class="gl" data-i data-k="g2"><span class="n">03</span><p>Өдөр тутмын нөхцөлд аль хамгаалалтын зорилго алдагдсаныг таних.</p></div></div>
+  <div class="tip2 rv mt2" style="--i:3"><i data-ic="hand"></i>Карт эсвэл 3D дугаар дээр дарж тодруулаарай</div>
+ </div>
+</section>
+
+<section class="slide" data-type="theory" data-lvl="ОНОЛ">
+ <div class="col">
+  <div class="kick rv" style="--i:0">Онол · 01 / 04</div>
+  <h2 class="h2x rv" style="--i:1;--h2:60px">Мэдээлэл гэж юу вэ?</h2>
+  <div class="pts rv" style="--i:2"><div class="pt" data-i data-k="p0"><span class="pn">01</span><p><b>Өгөгдөл</b> бол дан тоо, үг, зураг зэрэг түүхий зүйл. Жишээ нь “25°C” гэдэг нь дангаараа өгөгдөл.</p></div><div class="pt" data-i data-k="p1"><span class="pn">02</span><p><b>Утга агуулга</b> нэмэгдэхэд өгөгдөл хэрэгтэй мэдээлэл болдог. “Өнөөдөр Улаанбаатарт 25°C дулаан” гэвэл хэзээ, хаана гэдэг нь ойлгогдоно.</p></div><div class="pt" data-i data-k="p2"><span class="pn">03</span><p>Мэдээлэлд албан бичиг, цахим шуудан, зураг, бичлэг, иргэний бүртгэл, нууц үг, ажлын төлөвлөгөө болон тэдгээрийн хоорондын холбоо орно.</p></div><div class="pt" data-i data-k="p3"><span class="pn">04</span><p>Мэдээлэл нь мөнгө, тоног төхөөрөмжтэй адил байгууллагын хөрөнгө учраас зөвшөөрөлгүй харах, өөрчлөх, устгахаас хамгаална.</p></div></div>
+  <div class="dnote rv" style="--i:3"><i data-ic="hand"></i>Баруун талын 3D диаграмын зангилаа дээр дарж үзээрэй</div>
+ </div>
+ <div class="dl" data-a="d0"><div><b>Өгөгдөл</b><span>25°C</span></div></div><div class="dl" data-a="d1"><div><b>Утга агуулга</b><span>Өнөөдөр · Улаанбаатар</span></div></div><div class="dl" data-a="d2"><div><b>Мэдээлэл</b><span>Өнөөдөр Улаанбаатарт 25°C</span></div></div>
+</section>
+
+<section class="slide" data-type="theory" data-lvl="ОНОЛ">
+ <div class="col">
+  <div class="kick rv" style="--i:0">Онол · 02 / 04</div>
+  <h2 class="h2x rv" style="--i:1;--h2:48px">Мэдээллийн аюулгүй байдал ба CIA гурвал</h2>
+  <div class="pts rv" style="--i:2"><div class="pt" data-i data-k="p0"><span class="pn">01</span><p><b>Нууцлал (Confidentiality):</b> мэдээллийг зөвхөн эрхтэй хүн харна. Жишээ нь цалингийн хүснэгтийг бүх хүн үзэхгүй.</p></div><div class="pt" data-i data-k="p1"><span class="pn">02</span><p><b>Бүрэн бүтэн байдал (Integrity):</b> мэдээлэл зөв, дутуугүй, зөвшөөрөлгүй өөрчлөгдөөгүй байна. Жишээ нь төлбөрийн дансны дугаар солигдоогүй байх.</p></div><div class="pt" data-i data-k="p2"><span class="pn">03</span><p><b>Хүртээмж (Availability):</b> хэрэгтэй хүн хэрэгтэй үедээ систем, мэдээллээ ашиглаж чадна. Жишээ нь иргэдийн үйлчилгээ ажлын цагаар тасалдахгүй байх.</p></div><div class="pt" data-i data-k="p3"><span class="pn">04</span><p>Аюулгүй байдал гэдэг нь зөвхөн нууцлах биш. Эдгээр гурван зорилгыг хамтад нь хамгаалахыг хэлнэ.</p></div></div>
+  <div class="dnote rv" style="--i:3"><i data-ic="hand"></i>Баруун талын 3D диаграмын зангилаа дээр дарж үзээрэй</div>
+ </div>
+ <div class="dl" data-a="d0"><div><b>Нууцлал</b><span>Зөв хүн л харна.</span></div></div><div class="dl" data-a="d1"><div><b>Бүрэн бүтэн байдал</b><span>Мэдээлэл зөв, өөрчлөгдөөгүй байна.</span></div></div><div class="dl" data-a="d2"><div><b>Хүртээмж</b><span>Хэрэгтэй үед ажиллана.</span></div></div>
+</section>
+
+<section class="slide" data-type="theory" data-lvl="ОНОЛ">
+ <div class="col">
+  <div class="kick rv" style="--i:0">Онол · 03 / 04</div>
+  <h2 class="h2x rv" style="--i:1;--h2:54px">CIA гурвалыг ажлын жишээгээр ойлгох</h2>
+  <div class="pts rv" style="--i:2"><div class="pt" data-i data-k="p0"><span class="pn">01</span><p><b>Нууцлал:</b> ажилтны хувийн мэдээллийг зөвхөн эрх бүхий хүн харна.</p></div><div class="pt" data-i data-k="p1"><span class="pn">02</span><p><b>Бүрэн бүтэн байдал:</b> батлагдсан тайлангийн тоо, дансны мэдээлэл зөвшөөрөлгүй өөрчлөгдөхгүй.</p></div><div class="pt" data-i data-k="p2"><span class="pn">03</span><p><b>Хүртээмж:</b> иргэд болон ажилтнууд хэрэгтэй үедээ цахим үйлчилгээг ашиглаж чадна.</p></div><div class="pt" data-i data-k="p3"><span class="pn">04</span><p>Нэг тохиолдолд эдгээрээс нэгээс олон зорилго зэрэг алдагдаж болно.</p></div></div>
+  <div class="tip2 rv mt2" style="--i:3"><i data-ic="hand"></i>Карт эсвэл 3D дугаар дээр дарж тодруулаарай</div>
+ </div>
+ 
+</section>
+
+<section class="slide" data-type="theory" data-lvl="ОНОЛ">
+ <div class="col">
+  <div class="kick rv" style="--i:0">Онол · 04 / 04</div>
+  <h2 class="h2x rv" style="--i:1;--h2:54px">Мэдээллийг өдөр тутам хамгаалах</h2>
+  <div class="pts rv" style="--i:2"><div class="pt" data-i data-k="p0"><span class="pn">01</span><p>Зөвхөн ажилд хэрэгтэй мэдээлэлдээ хандаж, бусдын бүртгэлийг ашиглахгүй.</p></div><div class="pt" data-i data-k="p1"><span class="pn">02</span><p>Файл илгээхийн өмнө хүлээн авагч, хувилбар болон хавсралтыг дахин шалгана.</p></div><div class="pt" data-i data-k="p2"><span class="pn">03</span><p>Чухал мэдээллийг батлагдсан орчинд хадгалж, нөөцлөлтийн дүрмийг мөрдөнө.</p></div><div class="pt" data-i data-k="p3"><span class="pn">04</span><p>Алдаа, мэдээлэл алдагдсан шинж илэрвэл нуухгүйгээр шуурхай мэдээлнэ.</p></div></div>
+  <div class="tip2 rv mt2" style="--i:3"><i data-ic="hand"></i>Карт эсвэл 3D дугаар дээр дарж тодруулаарай</div>
+ </div>
+ 
+</section>
+
+<section class="slide" data-type="case" data-lvl="ДАДЛАГА" data-mid="1" data-steps="2">
+ <div class="col">
+  <div class="kick rv" style="--i:0">Бодит жишээ ба дадлага · 1 / 2</div>
+  <h2 class="h2x rv" style="--i:1;--h2:54px">CIA гурвалыг таних</h2>
+  <div class="case rv" style="--i:2"><div class="bar2"><i></i><i></i><i></i><span>ТОХИОЛДОЛ 01</span><em>● Анхаар</em></div><div class="bd"><p>Цахим үйлчилгээний цахим хуудас ажиллаж байгаа боловч иргэдийн утасны дугаар нийтэд харагджээ.</p><p class=q>Аль хамгаалалтын зорилго хамгийн түрүүнд алдагдсан бэ?</p></div></div>
+  <div class="note c tsk rv" style="--i:3"><i data-ic="target"></i><div><b class="lb">ДААЛГАВАР</b>Нууцлал, бүрэн бүтэн байдал, хүртээмж гурваас сонгоод шалтгаанаа нэг өгүүлбэрээр тайлбарлаарай.</div></div>
+  <div class="rvl rv" style="--i:4"><button class="rbtn2"><i data-ic="eye"></i><span>Тайлбарыг харах</span></button><span class="hint">эсвэл → дар</span></div>
+  <div class="ans"><div><div class="note"><i data-ic="shieldok"></i><div><b class="lb">ТАЙЛБАР · ЗӨВ ҮЙЛДЭЛ</b>Энэ нь <b>нууцлал</b> алдагдсан тохиолдол. Систем ажиллаж байгаа нь хүртээмж хэвийн байж болох ч эрхгүй хүн хувийн мэдээлэл харж байна.</div></div></div></div>
+ </div>
+</section>
+
+<section class="slide" data-type="case" data-lvl="ДАДЛАГА" data-mid="1" data-steps="2">
+ <div class="col">
+  <div class="kick rv" style="--i:0">Бодит жишээ ба дадлага · 2 / 2</div>
+  <h2 class="h2x rv" style="--i:1;--h2:54px">Яаралтай хүсэлт ирвэл</h2>
+  <div class="case rv" style="--i:2"><div class="bar2"><i></i><i></i><i></i><span>ТОХИОЛДОЛ 02</span><em>● Анхаар</em></div><div class="bd"><p>Удирдах албан тушаалтны нэр, зурагтай чатаас “нууц файлыг одоо хувийн цахим шуудан руу явуул” гэж хүсжээ.</p><p class=q>Та юу хийх вэ?</p></div></div>
+  <div class="note c tsk rv" style="--i:3"><i data-ic="target"></i><div><b class="lb">ДААЛГАВАР</b>Зурвас доторх дугаар, холбоосыг ашиглахгүйгээр баталгаажуулах сувгаа сонгоорой.</div></div>
+  <div class="rvl rv" style="--i:4"><button class="rbtn2"><i data-ic="eye"></i><span>Тайлбарыг харах</span></button><span class="hint">эсвэл → дар</span></div>
+  <div class="ans"><div><div class="note"><i data-ic="shieldok"></i><div><b class="lb">ТАЙЛБАР · ЗӨВ ҮЙЛДЭЛ</b>Файлыг явуулахгүй. Удирдах албан тушаалтны өмнө мэддэг дугаар эсвэл байгууллагын баталгаатай сувгаар хүсэлтийг лавлаж, сэжигтэй зурвасыг мэдээлнэ. Энэ нь хуурамч хүсэлт эсвэл дотоод бүртгэл булаасан тохиолдол байж болно.</div></div></div></div>
+ </div>
+</section>
+
+<section class="slide sumx" data-type="summary" data-lvl="ГОЛ САНАА">
+ <div class="col">
+  <div class="kick rv" style="--i:0">Гол санаа</div>
+  <h2 class="rv" style="--i:1">Санаж <span class="gm">явах зүйлс</span></h2>
+  <div class="chk rv" style="--i:2"><div class="ck" data-i><div class="bx"><i data-ic="check"></i></div><b>Өгөгдөл утга агуулгатай болсноор хэрэгтэй мэдээлэл болдог.</b></div><div class="ck" data-i><div class="bx"><i data-ic="check"></i></div><b>Мэдээлэл нь байгууллагын үнэ цэнтэй хөрөнгө бөгөөд зөв хүн зөв үед зөвөөр ашиглах ёстой.</b></div><div class="ck" data-i><div class="bx"><i data-ic="check"></i></div><b>CIA гурвал нь нууцлал, бүрэн бүтэн байдал, хүртээмж гэсэн гурван зорилгыг хамтад нь хамгаална.</b></div></div>
+  <div class="ckc rv" style="--i:3"><b class="ckn">0</b>/ 3 тэмдэглэсэн · мөр бүр дээр дарж ойлгосноо тэмдэглээрэй</div>
+ </div>
+</section>
+
+<section class="slide" data-type="quiz" data-lvl="ШАЛГАЛТ" data-mid="1" data-steps="4">
+ <div class="col" style="top:116px">
+  <div class="kick rv" style="--i:0">Шалгалтын асуултууд</div>
+  <h2 class="rv" style="--i:1">Өөрийгөө <span class="g">шалгаарай</span></h2>
+  <div class="qhd rv" style="--i:2"><button class="qd" data-step="0">01</button><button class="qd" data-step="1">02</button><button class="qd" data-step="2">03</button><button class="qd" data-step="3">04</button><span class="qsc">ОНОО<b>0</b>/ 4</span></div>
+  <div class="qbox rv" style="--i:3"><div class="qq"><h3><small>АСУУЛТ 1 / 4</small>CIA гурвалын “C” буюу Confidentiality юуг хэлэх вэ?</h3><div class="opts"><button class="op" data-ok="1"><span class="L">A</span><span>Мэдээллийг зөвхөн эрхтэй хүн харах</span></button><button class="op" data-ok="0"><span class="L">B</span><span>Систем үргэлж хурдан ажиллах</span></button><button class="op" data-ok="0"><span class="L">C</span><span>Файл бүрийг хэвлэх</span></button></div><div class="qx"><div><div class="note"><i data-ic="spark"></i><div><b class="lb">ТАЙЛБАР</b>Confidentiality буюу нууцлал нь мэдээлэлд зөвхөн эрхтэй хүн хандахыг хэлнэ.</div></div></div></div></div><div class="qq"><h3><small>АСУУЛТ 2 / 4</small>Integrity буюу бүрэн бүтэн байдлын жишээ аль вэ?</h3><div class="opts"><button class="op" data-ok="1"><span class="L">A</span><span>Тайлангийн тоо зөвшөөрөлгүй өөрчлөгдөөгүй байх</span></button><button class="op" data-ok="0"><span class="L">B</span><span>Цахим хуудас өнгөлөг харагдах</span></button><button class="op" data-ok="0"><span class="L">C</span><span>Компьютер шинэ загвартай байх</span></button></div><div class="qx"><div><div class="note"><i data-ic="spark"></i><div><b class="lb">ТАЙЛБАР</b>Бүрэн бүтэн байдал нь мэдээлэл зөв, дутуугүй, зөвшөөрөлгүй өөрчлөгдөөгүй байхыг хамгаална.</div></div></div></div></div><div class="qq"><h3><small>АСУУЛТ 3 / 4</small>Availability буюу хүртээмж юуг хамгаалах вэ?</h3><div class="opts"><button class="op" data-ok="1"><span class="L">A</span><span>Зөв хүн хэрэгтэй үедээ системээ ашиглаж чадахыг</span></button><button class="op" data-ok="0"><span class="L">B</span><span>Бүх мэдээллийг нийтэд харуулахыг</span></button><button class="op" data-ok="0"><span class="L">C</span><span>Нууц үгээ бусдад өгөхийг</span></button></div><div class="qx"><div><div class="note"><i data-ic="spark"></i><div><b class="lb">ТАЙЛБАР</b>Хүртээмж нь хэрэгтэй үед систем болон мэдээлэл ашиглах боломжтой байхыг хэлнэ.</div></div></div></div></div><div class="qq"><h3><small>АСУУЛТ 4 / 4</small>Иргэдийн утасны дугаар нийтэд харагдвал аль зорилго хамгийн түрүүнд алдагдсан бэ?</h3><div class="opts"><button class="op" data-ok="1"><span class="L">A</span><span>Нууцлал</span></button><button class="op" data-ok="0"><span class="L">B</span><span>Хүртээмж</span></button><button class="op" data-ok="0"><span class="L">C</span><span>Дизайн</span></button></div><div class="qx"><div><div class="note"><i data-ic="spark"></i><div><b class="lb">ТАЙЛБАР</b>Эрхгүй хүн хувийн мэдээлэл харж байгаа тул нууцлал алдагдсан байна.</div></div></div></div></div></div>
+  <div class="qfin"><i data-ic="badge"></i><span></span><button class="rbtn qreset">Дахин эхлэх</button></div>
+  <div class="qkeys rv" style="--i:4"><span class="key">A</span><span class="key">B</span><span class="key">C</span> хариулах · <span class="key">→</span> дараагийн асуулт</div>
+ </div>
+</section>
+
+<section class="slide endx" data-type="end" data-lvl="ДҮГНЭЛТ" data-wide="1">
+ <div class="col" style="top:200px">
+  <div class="kick rv" style="--i:0">Хичээл 01 · дууслаа</div>
+  <h1 class="rv" style="--i:1">Баярлалаа<span class="g">!</span></h1>
+  <p class="lead rv" style="--i:2">Та «<b>Мэдээллийн аюулгүй байдал ба CIA гурвал</b>» хичээлийг үзэж дууслаа. Сурсан дадлаа өдөр бүр хэрэгжүүлээрэй.</p>
+  <div class="res rv" style="--i:3">
+   <div class="card"><div class="k">ШАЛГАЛТ</div><div class="v qv">—</div><div class="s qs">Шалгалтын слайд дээр хариулаарай</div></div>
+   <div class="card"><div class="k">АГУУЛГА</div><div class="v">4<small>сэдэв</small></div><div class="s">2 дадлага · 3 гол санаа</div></div>
+  </div>
+  <div class="acts rv" style="--i:4"><a class="btnx restart" data-i href="#1"><i data-ic="refresh"></i>Эхнээс нь</a><button type="button"  class="btnx" data-i data-return-course><i data-ic="grid"></i>Бүх хичээл</button><button type="button" id="lesson-exam" class="btnx pri" disabled>Шалгалт руу орох</button></div>
+ </div>
+</section>
+
+ <div id="chrome">
+  <div class="brand"><svg class="i" viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6l7-3z"/></svg>КИБЕР АЮУЛГҮЙ БАЙДАЛ <span>· ХИЧЭЭЛ <b>01</b></span></div>
+  <div class="lvl" id="lvl">СУРГАЛТ</div>
+  <div class="bar"><button type="button"  class="nb" title="Бүх хичээл" data-return-course><svg class="i" viewBox="0 0 24 24"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg></button><div class="segs" id="segs"></div><div class="num"><b id="cur">01</b> / <span id="tot">00</span></div>
+   <button class="nb" id="prev" title="Өмнөх (←)"><svg class="i" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+   <button class="nb" id="next" title="Дараах (→, Space)"><svg class="i" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+   <button class="nb" id="fs" title="Бүтэн дэлгэц (F)"><svg class="i" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>
+ </div>
+</div>
+<script src="/presentations/revised-20261201/assets/8a5f7249903b54d30f79.js"></script>
+<script src="/presentations/revised-20261201/assets/3afc21cbb24bad0d58ee.js"></script>
+<script src="/presentations/revised-20261201/assets/d1765608f2847d7f34cc.js"></script>
+<script src="/presentations/revised-20261201/assets/bf0bf1ec2aa4cfecdbed.js"></script>
+<script src="/presentations/revised-20261201/assets/a04c2f806155f0b0a3ef.js"></script>
+<script src="/presentations/revised-20261201/assets/07f863e46813f20db3ea.js"></script>
+<script src="/presentations/revised-20261201/assets/82ccee1ed8b08d61b5da.js"></script><script src="/presentations/direct-text-v1.js"></script><script src="/presentations/content-sync-v2.js"></script></body></html>
